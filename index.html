@@ -125,7 +125,9 @@ body.rec .pitch{display:none}
   border:1px solid var(--stroke);border-radius:24px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
 }
-.top-bar{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 2px 16px}
+.top-r{display:flex;align-items:center;gap:6px}
+.lang-btn{padding:5px 9px;border-radius:99px;background:var(--surface-2);border:1px solid var(--stroke);font-size:11.5px;font-weight:600;color:var(--mint)}
 .brand-title{font-size:27px;font-weight:700;letter-spacing:-.03em;margin:0}
 .month-nav{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--stroke);font-size:12.5px;font-weight:500;color:var(--ink-2)}
 .month-nav button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
@@ -520,13 +522,68 @@ const WD = '日一二三四五六';
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ── 持久化存取（重開、過一週資料都在！） ── */
-function defaultSeed(){
+const I18N = {
+  zh: {
+    brand:'嗶記', cur:'NT$', net:'本月淨結餘', recUnit:'筆紀錄', inc:'總收入', exp:'總支出',
+    pasteT:'貼上刷卡通知', pasteS:'銀行/LINE 通知秒拆帳', addIncT:'記一筆收入', addIncS:'接案/分潤/收款不設限',
+    demoBar:'目前顯示內測範例帳目（點任一筆可改分類）', clearDemo:'清空開始記我的帳',
+    advTitle:'朋友代墊欠款（不計入你真實支出）', advDue:'待收', owed:'欠', repay:'登記還款',
+    recentAll:'收支明細（點任一筆可改分類）', recentInc:'本月收入', recentExp:'本月支出', all:'全部', chart:'圖表 ›',
+    tHome:'總覽', tAna:'分析', tAuto:'自動入帳', tMove:'匯入備份', tPro:'外觀 Pro',
+    empty:'這個月份還沒有帳目。<br>點右下角「＋」記第一筆，或點上方「貼上刷卡通知」！',
+    anaTitle:'分析', expTab:'支出', incTab:'收入', cDonut:'分類佔比', cBars:'每日明細', cTrend:'4 個月趨勢',
+    subTitle:'偵測到週期訂閱與試用', subGuide:'退訂指引',
+    autoTitle:'自動入帳', moveTitle:'匯入與備份', proTitle:'外觀與 Pro',
+    feedbackBtn:'內測回饋／預約早鳥買斷 →', myShare:'我的份額', advPaid:'代墊原付', advRem:'待收', advDone:'已全數收回',
+    monthFmt:(y,m)=>`${y} 年 ${m} 月`, today:'今天'
+  },
+  en: {
+    brand:'Biji', cur:'$', net:'Net Balance', recUnit:'entries', inc:'Income', exp:'Expense',
+    pasteT:'Paste Alert', pasteS:'Parse bank/card text', addIncT:'Log Income', addIncS:'Freelance, payouts, any',
+    demoBar:'Sample data loaded (tap any row to edit)', clearDemo:'Start Fresh',
+    advTitle:'Friends Owe You (Excluded from your spend)', advDue:'Owed', owed:'Owes', repay:'Settle',
+    recentAll:'Activity (tap any row to edit/learn)', recentInc:'Income', recentExp:'Expenses', all:'All', chart:'Charts ›',
+    tHome:'Home', tAna:'Insights', tAuto:'Auto', tMove:'Import', tPro:'Themes',
+    empty:'No entries this month yet.<br>Tap + below to log, or paste a bank alert above.',
+    anaTitle:'Insights', expTab:'Spend', incTab:'Income', cDonut:'Categories', cBars:'Daily', cTrend:'4-Mo Trend',
+    subTitle:'Recurring Subscriptions & Trials', subGuide:'How to cancel',
+    autoTitle:'Auto Capture', moveTitle:'Import & Backup', proTitle:'Themes & Pro',
+    feedbackBtn:'Send Beta Feedback / Early Access →', myShare:'My share', advPaid:'Paid total', advRem:'Owed', advDone:'Settled',
+    monthFmt:(y,m)=>`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${y}`, today:'Today'
+  }
+};
+const T = (k) => (I18N[S?.lang||'zh'] || I18N.zh)[k] || k;
+const CAT_EN = {
+  food:'Dining & Coffee', transport:'Transit', shop:'Shopping', fun:'Social & Fun',
+  daily:'Daily & Pets', bills:'Bills', invest_out:'Investing', other:'Uncategorized',
+  inc_freelance:'Freelance', inc_aff:'Affiliate / Side', inc_salary:'Salary', inc_invest:'Dividends', inc_other:'Other Income'
+};
+const catName = (k) => (S?.lang==='en' ? (CAT_EN[k]||k) : (ALL_CATS[k]?.name||k));
+
+function defaultSeed(lang='zh'){
   const now = new Date();
   const mk = (dayOff, h, m, merchant, amount, source, type='expense') => {
     const d = new Date(now.getFullYear(), now.getMonth(), Math.max(1, now.getDate()-dayOff), h, m);
     const cls = classify(merchant, type);
     return {id:Date.now()+Math.random(), date:d.toISOString(), merchant, amount, type, cat:cls.cat, source, low:cls.low};
   };
+  if(lang==='en'){
+    return [
+      mk(0, 10, 15, 'Starbucks Latte', 6, 'invoice', 'expense'),
+      mk(0, 12, 30, 'UBER *TRIP', 24, 'shortcut', 'expense'),
+      mk(1, 14, 0, 'Affiliate Payout', 420, 'paste', 'income'),
+      mk(1, 23, 40, 'KOR Rooftop Bar', 85, 'shortcut', 'expense'),
+      mk(2, 11, 0, 'Netflix Monthly', 16, 'paste', 'expense'),
+      mk(2, 19, 20, 'AI Photo App Free Trial', 29, 'paste', 'expense'),
+      mk(3, 9, 0, 'VOO ETF Auto-Invest', 300, 'paste', 'expense'),
+      mk(3, 15, 30, 'Client Project Deposit', 1200, 'paste', 'income'),
+      {
+        id:Date.now()+999, date:new Date(now.getFullYear(), now.getMonth(), Math.max(1, now.getDate()-1), 16, 20).toISOString(),
+        merchant:'Ski Chalet Group Trip ($3,000 split)', amount:500, totalPaid:3000, type:'expense', cat:'fun', source:'shortcut', low:false,
+        splits:[{person:'Alex',owed:1000,paid:0},{person:'Sam',owed:800,paid:0},{person:'Mia',owed:700,paid:0}]
+      }
+    ];
+  }
   return [
     mk(0, 10, 15, '7-ELEVEN｜熱美式', 55, 'invoice', 'expense'),
     mk(0, 12, 30, 'UBER *TRIP', 265, 'shortcut', 'expense'),
@@ -545,15 +602,24 @@ function defaultSeed(){
 }
 
 let S;
+function detectLang(){
+  const u = new URLSearchParams(location.search).get('lang');
+  if(u==='en'||u==='zh') return u;
+  return /^zh/i.test(navigator.language||'') ? 'zh' : 'en';
+}
 function loadState(){
+  const autoLang = detectLang();
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
     if(raw && Array.isArray(raw.tx)){ S = raw; }
   } catch {}
   if(!S){
-    S = { tx:defaultSeed(), isDemoData:true, theme:'obsidian', billing:'life' };
+    S = { tx:defaultSeed(autoLang), isDemoData:true, theme:'obsidian', billing:'life', lang:autoLang };
     saveState();
   }
+  const qLang = new URLSearchParams(location.search).get('lang');
+  if(qLang==='en'||qLang==='zh'){ S.lang = qLang; if(S.isDemoData) S.tx = defaultSeed(qLang); }
+  if(!S.lang) S.lang = autoLang;
   const now = new Date();
   S.tab = S.tab || 'home';
   S.viewYM = ym(now);
@@ -567,7 +633,7 @@ function loadState(){
 function saveState(){
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
-      tx:S.tx, isDemoData:S.isDemoData, theme:S.theme, billing:S.billing
+      tx:S.tx, isDemoData:S.isDemoData, theme:S.theme, billing:S.billing, lang:S.lang
     }));
   } catch {}
 }
@@ -613,11 +679,16 @@ function byCat(list, type='expense'){
   list.filter(t=>t.type===type).forEach(t=>{ if(o[t.cat]!==undefined) o[t.cat]+=t.amount; });
   return o;
 }
-function ymLabel(val){ const y=Math.floor(val/12), m=(val%12)+1; return `${y} 年 ${m} 月`; }
+function ymLabel(val){ const y=Math.floor(val/12), m=(val%12)+1; return T('monthFmt')(y,m); }
 
 const view = $('#view');
 function render(){
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===S.tab));
+  const tabLabels = {home:T('tHome'), analysis:T('tAna'), auto:T('tAuto'), move:T('tMove'), pro:T('tPro')};
+  document.querySelectorAll('.tabs button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.tab===S.tab);
+    const svgEl = b.querySelector('svg');
+    if(svgEl && tabLabels[b.dataset.tab]){ b.innerHTML = svgEl.outerHTML + tabLabels[b.dataset.tab]; }
+  });
   $('#fab').style.display = (S.tab==='home'||S.tab==='analysis') ? '' : 'none';
   ({home:renderHome, analysis:renderAnalysis, auto:renderAuto, move:renderMove, pro:renderPro})[S.tab]();
   S.newId = null;
@@ -653,14 +724,14 @@ function txRow(t){
     <div class="m">
       <b>${esc(t.merchant)}</b>
       <div class="sub-l">
-        <span class="${t.low?'low-tag':(s.auto?'auto-tag':'')}">${hasSplit?`代墊原付$${fmt(t.totalPaid||t.amount)}`:(t.low?'點此確認分類':s.label)}</span>
+        <span class="${t.low?'low-tag':(s.auto?'auto-tag':'')}">${hasSplit?`${T('advPaid')} ${T('cur')}${fmt(t.totalPaid||t.amount)}`:(t.low?(S.lang==='en'?'Tap to categorize':'點此確認分類'):s.label)}</span>
         <span style="opacity:.4">·</span>
-        <span>${hasSplit?(remSplit>0?`待收$${fmt(remSplit)}`:'已全數收回'):c.name}</span>
+        <span>${hasSplit?(remSplit>0?`${T('advRem')} ${T('cur')}${fmt(remSplit)}`:T('advDone')):catName(t.cat)}</span>
       </div>
     </div>
     <div class="a num">
       <strong class="${isInc?'inc':''}">${isInc?'+':'−'}${fmt(t.amount)}</strong>
-      <small>${hasSplit?'我的份額':time}</small>
+      <small>${hasSplit?T('myShare'):time}</small>
     </div>
   </button>`;
 }
@@ -690,36 +761,39 @@ function renderHome(){
 
   view.innerHTML = `
     <div class="top-bar">
-      <h1 class="brand-title">嗶記</h1>
-      <div class="month-nav">
-        <button data-mshift="-1" aria-label="上個月">‹</button>
-        <span class="num">${ymLabel(S.viewYM)}</span>
-        <button data-mshift="1" aria-label="下個月">›</button>
+      <h1 class="brand-title">${T('brand')}</h1>
+      <div class="top-r">
+        <button class="lang-btn" data-toggle-lang>${S.lang==='en'?'繁中':'EN'}</button>
+        <div class="month-nav">
+          <button data-mshift="-1" aria-label="prev">‹</button>
+          <span class="num">${ymLabel(S.viewYM)}</span>
+          <button data-mshift="1" aria-label="next">›</button>
+        </div>
       </div>
     </div>
 
     <div class="card balance-card">
       <div class="bal-top">
-        <span class="bal-lbl">本月淨結餘</span>
-        <span class="bal-rate num">${list.length} 筆紀錄</span>
+        <span class="bal-lbl">${T('net')}</span>
+        <span class="bal-rate num">${list.length} ${T('recUnit')}</span>
       </div>
-      <div class="bal-num num"><small>NT$</small>${net<0?'−':''}${fmt(Math.abs(net))}</div>
+      <div class="bal-num num"><small>${T('cur')}</small>${net<0?'−':''}${fmt(Math.abs(net))}</div>
       <div class="flow-split">
         <button class="flow-box ${S.homeFilter==='income'?'on':''}" data-hfilter="income">
           <div class="flow-ico inc">${ico('arrowUp')}</div>
-          <div><span class="fl">總收入</span><span class="fv inc num">+${fmt(incTotal)}</span></div>
+          <div><span class="fl">${T('inc')}</span><span class="fv inc num">+${fmt(incTotal)}</span></div>
         </button>
         <button class="flow-box ${S.homeFilter==='expense'?'on':''}" data-hfilter="expense">
           <div class="flow-ico exp">${ico('arrowDown')}</div>
-          <div><span class="fl">總支出</span><span class="fv num">−${fmt(expTotal)}</span></div>
+          <div><span class="fl">${T('exp')}</span><span class="fv num">−${fmt(expTotal)}</span></div>
         </button>
       </div>
       <div class="stack-bar">${stack}</div>
     </div>
 
     <div class="quick-row">
-      <button class="q-btn hi" data-open="paste"><div class="qi">${ico('clip')}</div><div><b>貼上刷卡通知</b><span>銀行/LINE 通知秒拆帳</span></div></button>
-      <button class="q-btn" data-open="manual_inc"><div class="qi" style="color:var(--income)">${ico('arrowUp')}</div><div><b>記一筆收入</b><span>接案/分潤/收款不設限</span></div></button>
+      <button class="q-btn hi" data-open="paste"><div class="qi">${ico('clip')}</div><div><b>${T('pasteT')}</b><span>${T('pasteS')}</span></div></button>
+      <button class="q-btn" data-open="manual_inc"><div class="qi" style="color:var(--income)">${ico('arrowUp')}</div><div><b>${T('addIncT')}</b><span>${T('addIncS')}</span></div></button>
     </div>
 
     ${(() => {
@@ -727,21 +801,21 @@ function renderHome(){
       if(!recs.length) return '';
       const totalRec = recs.reduce((s,r)=>s+r.total,0);
       return `<div class="card adv-card">
-        <div class="adv-head"><b>朋友代墊欠款（不計入你真實支出）</b><span class="num">待收 NT$${fmt(totalRec)}</span></div>
+        <div class="adv-head"><b>${T('advTitle')}</b><span class="num">${T('advDue')} ${T('cur')}${fmt(totalRec)}</span></div>
         <div class="adv-list">
           ${recs.map(r=>`<div class="adv-row">
-            <div><b>${esc(r.person)}</b><small>${esc(r.items.map(x=>x.merchant).slice(0,2).join('、'))}</small></div>
-            <div class="ar-r num"><strong>欠 $${fmt(r.total)}</strong><button data-repay="${esc(r.person)}">登記還款</button></div>
+            <div><b>${esc(r.person)}</b><small>${esc(r.items.map(x=>x.merchant).slice(0,2).join(' · '))}</small></div>
+            <div class="ar-r num"><strong>${T('owed')} ${T('cur')}${fmt(r.total)}</strong><button data-repay="${esc(r.person)}">${T('repay')}</button></div>
           </div>`).join('')}
         </div>
       </div>`;
     })()}
 
-    ${S.isDemoData ? `<div class="seed-bar"><span>目前顯示內測範例帳目（點任一筆可改分類）</span><button data-clear-demo>清空開始記我的帳</button></div>` : ''}
+    ${S.isDemoData ? `<div class="seed-bar"><span>${T('demoBar')}</span><button data-clear-demo>${T('clearDemo')}</button></div>` : ''}
 
     <div class="sec-h">
-      <span>${S.homeFilter==='all'?'收支明細（點擊任一筆可編輯/記住分類）':S.homeFilter==='income'?'本月收入':'本月支出'}</span>
-      ${S.homeFilter!=='all'?'<button data-hfilter="all">全部</button>':'<button data-go="analysis">圖表 ›</button>'}
+      <span>${S.homeFilter==='all'?T('recentAll'):S.homeFilter==='income'?T('recentInc'):T('recentExp')}</span>
+      ${S.homeFilter!=='all'?`<button data-hfilter="all">${T('all')}</button>`:`<button data-go="analysis">${T('chart')}</button>`}
     </div>
     ${txList(filtered, 60)}`;
 }
@@ -1167,9 +1241,14 @@ function exportCSV(){
 
 /* ── 事件綁定 ── */
 document.addEventListener('click', e=>{
-  const t = e.target.closest('[data-tab],[data-go],[data-mshift],[data-hfilter],[data-open],[data-edit],[data-repay],[data-clear-demo],[data-chart],[data-ctype],[data-cat],[data-day],[data-clear],[data-cancel],[data-copy-sc],[data-clear-rules],[data-isrc],[data-export],[data-wipe],[data-theme],[data-bill],[data-feedback]');
+  const t = e.target.closest('[data-tab],[data-go],[data-mshift],[data-hfilter],[data-open],[data-edit],[data-repay],[data-clear-demo],[data-chart],[data-ctype],[data-cat],[data-day],[data-clear],[data-cancel],[data-copy-sc],[data-clear-rules],[data-isrc],[data-export],[data-wipe],[data-theme],[data-bill],[data-feedback],[data-toggle-lang]');
   if(!t) return;
   const d = t.dataset;
+  if(d.toggleLang!==undefined){
+    S.lang = S.lang==='en' ? 'zh' : 'en';
+    if(S.isDemoData) S.tx = defaultSeed(S.lang);
+    saveState(); render(); toast(S.lang==='en'?'Switched to English (USD)':'已切換繁體中文（NT$）'); return;
+  }
   if(d.repay){ openRepay(d.repay); return; }
   if(d.tab){ S.tab=d.tab; view.scrollTop=0; render(); return; }
   if(d.go){ S.tab=d.go; view.scrollTop=0; render(); return; }
