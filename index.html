@@ -572,11 +572,24 @@ function saveState(){
   } catch {}
 }
 
-/* ── 檢查 URL 參數：真的讓 iPhone「捷徑」嗶 Apple Pay 直接寫入帳目！ ── */
+/* ── 檢查 URL 參數：支援 ?raw=商家|金額（iOS 捷徑單次編碼最穩！）與 ?merchant=...&amount=... ── */
 function ingestFromUrl(){
   const u = new URLSearchParams(location.search);
-  const amtStr = u.get('amount') || u.get('amt');
-  const merch = u.get('merchant') || u.get('name') || u.get('note');
+  let merch = u.get('merchant') || u.get('name') || u.get('note') || '';
+  let amtStr = u.get('amount') || u.get('amt') || '';
+  const raw = u.get('raw');
+  if(raw){
+    const decoded = decodeURIComponent(raw);
+    if(decoded.includes('|')){
+      const parts = decoded.split('|');
+      merch = parts[0].trim();
+      amtStr = parts.slice(1).join(' ').trim();
+    } else {
+      const parsed = parseNotifText(decoded);
+      merch = parsed.merchant;
+      amtStr = String(parsed.amount || '');
+    }
+  }
   if(amtStr){
     const amount = Math.round(parseFloat(String(amtStr).replace(/[^\d.]/g,'')));
     if(amount > 0){
@@ -584,9 +597,9 @@ function ingestFromUrl(){
       const merchant = (merch||'Apple Pay 消費').trim();
       const cls = classify(merchant, type);
       const item = {id:Date.now()+Math.random(), date:new Date().toISOString(), merchant, amount, type, cat:cls.cat, source:'shortcut', low:cls.low};
-      S.tx.push(item); S.isDemoData = false; S.newId = item.id; saveState();
+      S.tx.push(item); S.isDemoData = false; S.newId = item.id; S.viewYM = ym(new Date()); saveState();
       history.replaceState({}, '', location.pathname);
-      setTimeout(()=>toast(`已透過捷徑自動入帳：${merchant} NT$${fmt(amount)}`), 350);
+      setTimeout(()=>toast(`Apple Pay 自動入帳：${merchant} −NT$${fmt(amount)}`), 350);
     }
   }
 }
