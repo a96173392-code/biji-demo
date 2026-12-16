@@ -225,17 +225,38 @@ body.rec .pitch{display:none}
 .tx .a small{display:block;font-size:11.5px;color:var(--faint);margin-top:3px}
 .tx.new{animation:txIn .6s var(--ease);background:rgba(56,229,176,.10)}
 @keyframes txIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-.empty{padding:28px 18px;text-align:center;color:var(--mute);font-size:13.5px;line-height:1.7}
-.empty-actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
-.empty-sim-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:14px;
-  background:linear-gradient(135deg,#4ef0be,#22c997);color:var(--mint-ink);font-size:12.5px;font-weight:700;
-  box-shadow:0 10px 24px rgba(56,229,176,.22);
+.empty{padding:18px 4px 12px;text-align:center;color:var(--mute);font-size:13px;line-height:1.65}
+.empty-exp-grid{display:grid;gap:11px;margin-top:14px;text-align:left}
+.empty-exp-card{
+  width:100%;display:flex;align-items:center;gap:13px;padding:16px 16px;border-radius:20px;
+  background:var(--surface-2);border:1px solid var(--stroke-hi);text-align:left;
+  transition:transform .16s var(--ease),border-color .18s var(--ease),background .18s var(--ease);
 }
-.empty-sim-btn:active{transform:scale(.97)}
+.empty-exp-card:active{transform:scale(.98)}
+.empty-exp-card.primary{
+  background:linear-gradient(145deg,rgba(56,229,176,.16),rgba(56,229,176,.05));
+  border-color:rgba(56,229,176,.42);
+  box-shadow:0 10px 26px rgba(56,229,176,.12);
+}
+.empty-exp-card.guide{
+  background:linear-gradient(145deg,rgba(56,189,248,.13),rgba(167,139,250,.06));
+  border-color:rgba(56,189,248,.34);
+}
+.empty-exp-card .eec-ico{
+  width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;
+  font-size:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);
+}
+.empty-exp-card.primary .eec-ico{background:linear-gradient(135deg,#4ef0be,#22c997);color:var(--mint-ink);border-color:transparent}
+.empty-exp-card.guide .eec-ico{background:rgba(56,189,248,.18);color:#38bdf8;border-color:rgba(56,189,248,.28)}
+.empty-exp-card .eec-body{flex:1;min-width:0}
+.empty-exp-card .eec-body b{display:block;font-size:14px;font-weight:700;color:var(--ink);line-height:1.35}
+.empty-exp-card .eec-body span{display:block;font-size:12px;color:var(--ink-2);margin-top:3px;line-height:1.45}
+.empty-exp-card .eec-arr{font-size:18px;font-weight:700;color:var(--mint);flex:none}
+.empty-exp-card.guide .eec-arr{color:#38bdf8}
+.empty-demo-wrap{display:flex;justify-content:center;margin-top:12px}
 .empty-demo-btn{
   display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;
-  background:var(--surface-2);border:1px solid var(--stroke-hi);color:var(--mute);font-size:12px;font-weight:500;
+  background:transparent;border:1px solid var(--stroke);color:var(--mute);font-size:12px;font-weight:500;
 }
 .empty-demo-btn:hover{border-color:var(--mint);color:var(--mint)}
 
@@ -307,8 +328,76 @@ body.rec .pitch{display:none}
 .step-n{width:20px;height:20px;border-radius:99px;flex:none;display:grid;place-items:center;background:var(--mint-soft);color:var(--mint);font-size:11px;font-weight:700;margin-top:1px}
 .step-list.blue .step-n{background:rgba(56,189,248,.16);color:#38bdf8}
 .step-list b{color:var(--ink)}
-.code-box{padding:11px 13px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--stroke);font-size:11.5px;color:var(--mint);word-break:break-all;margin-top:10px;font-family:ui-monospace,Consolas,monospace;user-select:all}
+.code-box{padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.38);border:1px solid var(--stroke);font-size:11px;color:var(--mint);word-break:break-all;margin-top:10px;font-family:ui-monospace,Consolas,monospace;user-select:all;line-height:1.5}
 .auto-tip{margin-top:8px;font-size:11.5px;color:var(--mute);line-height:1.55}
+
+/* 4 格模擬 iPhone 畫面＋紅圈箭頭圖解 */
+.sc-guide-card{padding:18px 16px 16px;margin-bottom:12px;border-color:rgba(56,229,176,.28);background:linear-gradient(165deg,rgba(56,229,176,.09),rgba(16,18,24,.92) 48%)}
+.sc-guide-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sc-guide-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;background:var(--mint-soft);color:var(--mint)}
+.sc-guide-swipe-hint{font-size:11px;color:var(--mute);font-weight:500}
+.sc-guide-card h2{font-size:17.5px;font-weight:700;margin:2px 0 4px;letter-spacing:-.02em;line-height:1.3}
+.sc-guide-sub{margin:0 0 12px;font-size:12px;color:var(--mute);line-height:1.55}
+.sc-icloud-btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin:0 0 10px}
+.sc-cta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sc-copy-big,.sc-open-big{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px 10px;border-radius:14px;font-size:12.5px;font-weight:700;text-align:center;text-decoration:none;line-height:1.3;
+  transition:transform .15s var(--ease),background .18s var(--ease),border-color .18s var(--ease);
+}
+.sc-copy-big{
+  background:linear-gradient(135deg,#4ef0be,#22c997);color:var(--mint-ink);
+  box-shadow:0 8px 22px rgba(56,229,176,.22);
+}
+.sc-copy-big.copied{background:var(--mint-soft);color:var(--mint);border:1px solid var(--mint);box-shadow:none}
+.sc-open-big{
+  background:rgba(10,132,255,.16);border:1px solid rgba(10,132,255,.45);color:#60a5fa;
+}
+.sc-copy-big:active,.sc-open-big:active{transform:scale(.97)}
+.sc-step-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 10px}
+.sc-step-pill{
+  padding:7px 4px;border-radius:10px;font-size:11px;font-weight:600;text-align:center;
+  background:rgba(255,255,255,.04);border:1px solid var(--stroke);color:var(--mute);
+  transition:background .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease);
+}
+.sc-step-pill.on{background:rgba(255,59,48,.16);border-color:rgba(255,59,48,.55);color:#ff6b63}
+.sc-carousel{
+  display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding:2px 2px 8px;margin:0 -4px;scrollbar-width:none;
+}
+.sc-carousel::-webkit-scrollbar{display:none}
+.sc-frame-card{
+  flex:0 0 85%;scroll-snap-align:start;
+  border-radius:20px;padding:12px;
+  background:#13161f;border:1px solid rgba(255,255,255,.1);
+  display:flex;flex-direction:column;gap:9px;
+}
+.sc-frame-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc-frame-num{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;
+  background:rgba(255,59,48,.18);border:1px solid rgba(255,59,48,.48);
+  color:#ff6b63;font-size:11px;font-weight:700;
+}
+.sc-frame-tag{font-size:11px;color:var(--mute);font-weight:600}
+.sc-frame-svg{
+  width:100%;border-radius:16px;overflow:hidden;
+  background:#090b10;border:1px solid rgba(255,255,255,.1);
+}
+.sc-frame-svg svg{display:block;width:100%;height:auto}
+.sc-frame-desc{margin:0;font-size:12.5px;color:#e5e7eb;line-height:1.55;font-weight:500}
+.sc-frame-desc b{color:#ff6b63;font-weight:700}
+.sc-frame-desc .sc-hl-blue{color:#60a5fa;font-weight:700}
+.sc-frame-desc .sc-hl-mint{color:var(--mint);font-weight:700}
+@keyframes scPulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.42}}
+.sc-red-pulse{animation:scPulse 1.7s ease-in-out infinite}
+.screen[data-theme="light"] .sc-guide-card{background:#fff;border-color:rgba(5,150,105,.25)}
+.screen[data-theme="light"] .sc-frame-card{background:#161922;border-color:rgba(15,23,42,.15)}
+.screen[data-theme="light"] .sc-step-pill{background:#f1f5f9;color:#64748b}
+.screen[data-theme="light"] .sc-step-pill.on{background:rgba(255,59,48,.12);color:#dc2626;border-color:rgba(220,38,38,.45)}
+.screen[data-theme="light"] .sc-open-big{color:#0284c7;background:rgba(2,132,199,.1);border-color:rgba(2,132,199,.3)}
+.screen[data-theme="light"] .empty-exp-card{background:#fff}
+.screen[data-theme="light"] .empty-exp-card.primary{background:rgba(5,150,105,.08)}
+.screen[data-theme="light"] .empty-exp-card.guide{background:rgba(2,132,199,.07)}
 
 /* 舊帳與 Pro */
 .srcs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -541,6 +630,7 @@ textarea.note-in{min-height:96px;resize:vertical;line-height:1.6}
 const STORE_KEY = 'biji_beta_v3_state';
 const RULES_KEY = 'biji_beta_v3_rules';
 const ONBOARD_KEY = 'biji_onboarded_v1';
+const SHORTCUT_ICLOUD_URL = '';
 
 const SVG = {
   food:'<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M6 1v3M10 1v3M14 1v3"/>',
@@ -782,6 +872,8 @@ function loadState(){
   S.chartType = 'expense';
   S.fcat = null;
   S.fday = null;
+  S.scMode = 'a';
+  S.scStep = 1;
   $('#screen').dataset.theme = S.theme || 'obsidian';
 }
 function saveState(){
@@ -1024,21 +1116,42 @@ function txRow(t){
 const EN_WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const EN_MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function txList(list, limit){
+  const en = S.lang==='en';
   if(!list.length){
-    const emptyBtns = S.tx.length === 0
-      ? `<div class="empty-actions">
-          <button class="empty-sim-btn" data-try-sim>${S.lang==='en'?'⚡ Simulate a $165 Starbucks tap':'⚡ 點我模擬刷一筆星巴克 NT$165 體驗自動記帳'}</button>
-          <button class="empty-demo-btn" data-load-demo>${S.lang==='en'?'Want to preview sample entries?':'想先看範例帳目？'}</button>
-        </div>`
-      : '';
-    return `<div class="empty">${T('empty')}${emptyBtns}</div>`;
+    if(S.tx.length === 0){
+      return `<div class="empty">
+        <div>${en?'Your ledger is clean and ready! Try either option below:':'乾淨的記帳本已就緒！先玩玩看這兩個功能：'}</div>
+        <div class="empty-exp-grid">
+          <button class="empty-exp-card primary" data-try-sim>
+            <div class="eec-ico">⚡</div>
+            <div class="eec-body">
+              <b>${en?'Simulate a $165 Starbucks Tap':'⚡ 模擬刷一筆星巴克 NT$165'}</b>
+              <span>${en?'Experience auto-categorization & instant net worth deduction':'一秒體驗自動分類與總資產扣款'}</span>
+            </div>
+            <span class="eec-arr">→</span>
+          </button>
+          <button class="empty-exp-card guide" data-go-guide>
+            <div class="eec-ico">📲</div>
+            <div class="eec-body">
+              <b>${en?'30s Setup: Auto-Log on Card Tap (Visual Guide)':'📲 30 秒開啟『刷卡自動記帳』（看圖照紅圈點）'}</b>
+              <span>${en?'4 annotated iPhone screenshots—just tap where the red circles point':'4 格模擬 iPhone 畫面＋紅圈箭頭，照點 4 下就永久全自動'}</span>
+            </div>
+            <span class="eec-arr">→</span>
+          </button>
+        </div>
+        <div class="empty-demo-wrap">
+          <button class="empty-demo-btn" data-load-demo>${en?'Or browse sample entries first':'想先逛逛範例帳目？'}</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="empty">${T('empty')}</div>`;
   }
   const todayStr = new Date().toDateString();
   const sorted = [...list].sort((a,b)=>getTxDate(b)-getTxDate(a)).slice(0, limit||999);
   const groups = [];
   sorted.forEach(t=>{
     const d = getTxDate(t);
-    const k = d.toDateString()===todayStr ? T('today') : (S.lang==='en' ? `${EN_MO[d.getMonth()]} ${d.getDate()} (${EN_WD[d.getDay()]})` : `${dKey(d)}（${WD[d.getDay()]}）`);
+    const k = d.toDateString()===todayStr ? T('today') : (en ? `${EN_MO[d.getMonth()]} ${d.getDate()} (${EN_WD[d.getDay()]})` : `${dKey(d)}（${WD[d.getDay()]}）`);
     if(!groups.length || groups[groups.length-1].k!==k) groups.push({k, items:[]});
     groups[groups.length-1].items.push(t);
   });
@@ -1067,9 +1180,9 @@ function renderHome(){
       </div>
     </div>
 
-    ${(S.isDemoData || !S.shortcutReady) ? `<button class="onboard-hint" data-open-onboard>
-      <span>${S.lang==='en' ? '⚡ Auto-log needs a 1-time 30s Shortcut setup' : '⚡ 刷卡自動記帳需 30 秒設捷徑（點我看說明）'}</span>
-      <b>${S.lang==='en' ? '30s Guide ›' : '開通教學 ›'}</b>
+    ${(S.tx.length > 0 && (S.isDemoData || !S.shortcutReady)) ? `<button class="onboard-hint" data-go-guide>
+      <span>${S.lang==='en' ? '📲 Enable 30s Card Auto-Log (4-step red-circle guide)' : '📲 30 秒開啟『刷卡自動記帳』（看圖照紅圈點）'}</span>
+      <b>${S.lang==='en' ? 'Visual Guide ›' : '看紅圈圖解 ›'}</b>
     </button>` : ''}
 
     ${(() => {
@@ -1237,12 +1350,297 @@ function trend(type,cats){
   </svg></div>`;
 }
 
+function shortcutSvg(step, mode, en){
+  const isSms = mode === 'b';
+  const badge = (x, y, n) => `
+    <g transform="translate(${x},${y})">
+      <circle r="10" fill="#ff3b30" stroke="#090b10" stroke-width="2"/>
+      <text x="0" y="3.8" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${n}</text>
+    </g>`;
+  const frameHead = (leftTxt, rightTxt, rightColor='#0a84ff') => `
+    <rect x="0" y="0" width="220" height="272" rx="18" fill="#101218"/>
+    <rect x="6" y="6" width="208" height="260" rx="14" fill="#141720" stroke="rgba(255,255,255,0.09)"/>
+    <text x="20" y="22" fill="#9ca3af" font-size="9" font-weight="600">9:41</text>
+    <rect x="179" y="14" width="20" height="9" rx="2.5" fill="none" stroke="#9ca3af" stroke-width="1.2"/>
+    <rect x="181" y="16" width="14" height="5" rx="1" fill="#fff"/>
+    <text x="18" y="43" fill="#f5f6f9" font-size="13.5" font-weight="700">${leftTxt}</text>
+    ${rightTxt ? `<text x="198" y="43" text-anchor="end" fill="${rightColor}" font-size="12" font-weight="700">${rightTxt}</text>` : ''}`;
+
+  if(step === 1){
+    return `<svg viewBox="0 0 220 272" aria-hidden="true">
+      <defs>
+        <marker id="scArr1" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="#ff3b30"/>
+        </marker>
+      </defs>
+      ${frameHead(en?'Automation':'自動化', '＋', '#0a84ff')}
+      <rect x="16" y="56" width="188" height="44" rx="11" fill="#1d212d" stroke="rgba(255,255,255,0.06)"/>
+      <circle cx="35" cy="78" r="11" fill="rgba(56,229,176,0.16)"/>
+      <text x="35" y="82" text-anchor="middle" fill="#38e5b0" font-size="11">💳</text>
+      <text x="54" y="75" fill="#9ca3af" font-size="10.5" font-weight="600">${en?'Apple Pay Tap':'感應刷卡時'}</text>
+      <text x="54" y="89" fill="#6b7280" font-size="9">${en?'Run Immediately':'立即執行 · 打開 URL'}</text>
+
+      <rect x="16" y="108" width="188" height="44" rx="11" fill="#1d212d" stroke="rgba(255,255,255,0.06)"/>
+      <circle cx="35" cy="130" r="11" fill="rgba(52,211,153,0.16)"/>
+      <text x="35" y="134" text-anchor="middle" fill="#34d399" font-size="11">💬</text>
+      <text x="54" y="127" fill="#9ca3af" font-size="10.5" font-weight="600">${en?'Bank SMS Alert':'收到銀行簡訊'}</text>
+      <text x="54" y="141" fill="#6b7280" font-size="9">${en?'Run Immediately':'立即執行 · 打開 URL'}</text>
+
+      <rect x="16" y="164" width="188" height="42" rx="10" fill="rgba(10,132,255,0.09)" stroke="rgba(10,132,255,0.22)" stroke-dasharray="3 3"/>
+      <text x="110" y="189" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="600">${en?'1. Tap Automation  2. Tap ＋':'① 點底部「自動化」 → ② 點右上「＋」'}</text>
+
+      <!-- Bottom iOS Tab Bar -->
+      <rect x="7" y="216" width="206" height="49" rx="12" fill="#1b1f2a"/>
+      <line x1="7" y1="216" x2="213" y2="216" stroke="rgba(255,255,255,0.08)"/>
+      <g fill="#6b7280" text-anchor="middle" font-size="9">
+        <rect x="38" y="224" width="12" height="12" rx="3" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+        <text x="44" y="250">${en?'Shortcuts':'捷徑'}</text>
+        <rect x="170" y="224" width="12" height="12" rx="3" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+        <text x="176" y="250">${en?'Gallery':'資料庫'}</text>
+      </g>
+      <g text-anchor="middle">
+        <circle cx="110" cy="230" r="6.5" fill="none" stroke="#0a84ff" stroke-width="1.8"/>
+        <path d="M110 227v3.5l2.2 1.5" fill="none" stroke="#0a84ff" stroke-width="1.6" stroke-linecap="round"/>
+        <text x="110" y="250" fill="#0a84ff" font-size="10" font-weight="700">${en?'Automation':'自動化'}</text>
+      </g>
+
+      <!-- Red circle on Center Tab + Top Right '+' -->
+      <ellipse class="sc-red-pulse" cx="110" cy="239" rx="31" ry="20" fill="rgba(255,59,48,0.16)" stroke="#ff3b30" stroke-width="2.8"/>
+      <circle class="sc-red-pulse" cx="192" cy="39" r="15" fill="rgba(255,59,48,0.16)" stroke="#ff3b30" stroke-width="2.6"/>
+      <path d="M135 224 Q188 188 192 60" fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#scArr1)"/>
+      ${badge(76, 224, '1')}
+    </svg>`;
+  }
+
+  if(step === 2){
+    const row1Y = 58, row2Y = 104;
+    const activeY = isSms ? row2Y : row1Y;
+    return `<svg viewBox="0 0 220 272" aria-hidden="true">
+      <defs>
+        <marker id="scArr2" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="#ff3b30"/>
+        </marker>
+      </defs>
+      ${frameHead(en?'New Automation':'新增自動化', en?'Next':'下一步', '#0a84ff')}
+
+      <!-- Trigger List -->
+      <rect x="16" y="${row1Y}" width="188" height="40" rx="11" fill="${!isSms?'#242938':'#1b1f2a'}" stroke="rgba(255,255,255,0.08)"/>
+      <rect x="24" y="${row1Y+9}" width="22" height="22" rx="6" fill="#f59e0b"/>
+      <text x="35" y="${row1Y+24}" text-anchor="middle" fill="#111" font-size="11" font-weight="800">$</text>
+      <text x="54" y="${row1Y+19}" fill="#f5f6f9" font-size="11.5" font-weight="700">${en?'Transaction (Apple Pay)':'交易（Apple Pay）'}</text>
+      <text x="54" y="${row1Y+32}" fill="#8e95a8" font-size="8.5">${en?'When I tap a card':'感應刷卡時自動觸發'}</text>
+      <text x="195" y="${row1Y+24}" text-anchor="end" fill="#6b7280" font-size="13">›</text>
+
+      <rect x="16" y="${row2Y}" width="188" height="40" rx="11" fill="${isSms?'#242938':'#1b1f2a'}" stroke="rgba(255,255,255,0.08)"/>
+      <rect x="24" y="${row2Y+9}" width="22" height="22" rx="6" fill="#30d158"/>
+      <text x="35" y="${row2Y+24}" text-anchor="middle" fill="#052e16" font-size="11" font-weight="800">💬</text>
+      <text x="54" y="${row2Y+19}" fill="#f5f6f9" font-size="11.5" font-weight="700">${en?'Message (Bank SMS)':'訊息（銀行簡訊）'}</text>
+      <text x="54" y="${row2Y+32}" fill="#8e95a8" font-size="8.5">${en?'Contains "spent" / "card"':'條件設包含「消費」或「刷卡」'}</text>
+      <text x="195" y="${row2Y+24}" text-anchor="end" fill="#6b7280" font-size="13">›</text>
+
+      <!-- Run Immediately Toggle Box -->
+      <text x="18" y="164" fill="#8e95a8" font-size="9.5" font-weight="600">${en?'WHEN TRIGGERED':'執行方式（必選）'}</text>
+      <rect x="16" y="170" width="188" height="72" rx="12" fill="#1b1f2a" stroke="rgba(255,255,255,0.08)"/>
+      <line x1="16" y1="206" x2="204" y2="206" stroke="rgba(255,255,255,0.07)"/>
+      <circle cx="32" cy="188" r="7" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+      <text x="46" y="191.5" fill="#9ca3af" font-size="11">${en?'Ask Before Running':'執行前先詢問'}</text>
+      <circle cx="32" cy="224" r="7.5" fill="#0a84ff"/>
+      <path d="M28.5 224 l2.4 2.4 l4.5 -4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="46" y="227.5" fill="#ffffff" font-size="11.5" font-weight="700">${en?'Run Immediately':'立即執行'}</text>
+
+      <!-- Red highlights -->
+      <rect class="sc-red-pulse" x="13" y="${activeY-2}" width="194" height="44" rx="12" fill="rgba(255,59,48,0.12)" stroke="#ff3b30" stroke-width="2.6"/>
+      <rect class="sc-red-pulse" x="13" y="206" width="194" height="38" rx="11" fill="rgba(255,59,48,0.12)" stroke="#ff3b30" stroke-width="2.6"/>
+      <rect class="sc-red-pulse" x="158" y="27" width="46" height="22" rx="8" fill="rgba(255,59,48,0.14)" stroke="#ff3b30" stroke-width="2"/>
+      <path d="M188 206 L188 56" fill="none" stroke="#ff3b30" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#scArr2)"/>
+      ${badge(20, activeY+2, '2')}
+    </svg>`;
+  }
+
+  if(step === 3){
+    return `<svg viewBox="0 0 220 272" aria-hidden="true">
+      <defs>
+        <marker id="scArr3" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="#ff3b30"/>
+        </marker>
+      </defs>
+      ${frameHead(en?'Add Action':'新增動作', '')}
+
+      <rect x="16" y="54" width="188" height="26" rx="9" fill="rgba(56,229,176,0.12)" stroke="rgba(56,229,176,0.35)"/>
+      <text x="110" y="70.5" text-anchor="middle" fill="#38e5b0" font-size="10.5" font-weight="700">${en?'+ New Blank Automation':'＋ 點「新增空白自動化」'}</text>
+
+      <!-- Search Bar -->
+      <rect x="16" y="88" width="188" height="30" rx="10" fill="#252936" stroke="rgba(255,255,255,0.1)"/>
+      <text x="26" y="106.5" fill="#9ca3af" font-size="11">🔍</text>
+      <text x="44" y="106.5" fill="#f5f6f9" font-size="11" font-weight="600">${isSms?(en?'URL Encode → Open URLs':'先加「URL 編碼」→ 再「打開 URL」'):(en?'Open URLs':'打開 URL')}</text>
+
+      <text x="18" y="136" fill="#8e95a8" font-size="9.5" font-weight="600">${isSms?(en?'SAFARI · STEP 2':'SAFARI（先編碼再打開）'):'SAFARI'}</text>
+
+      <!-- Open URLs (Target) -->
+      <rect x="16" y="144" width="188" height="46" rx="12" fill="#242938" stroke="rgba(255,255,255,0.1)"/>
+      <circle cx="38" cy="167" r="12" fill="#0a84ff"/>
+      <polygon points="38,159 42,167 38,175 34,167" fill="#fff"/>
+      <text x="58" y="164" fill="#ffffff" font-size="12" font-weight="700">${en?'Open URLs':'打開 URL'}</text>
+      <text x="58" y="178" fill="#8e95a8" font-size="8.8">${en?'Opens link in Safari / Biji':'自動開啟嗶記並寫入這筆帳'}</text>
+
+      <!-- Decoy item so user never taps the wrong one -->
+      <rect x="16" y="198" width="188" height="40" rx="12" fill="#181b24" stroke="rgba(255,255,255,0.05)" opacity="0.65"/>
+      <circle cx="38" cy="218" r="10" fill="#374151"/>
+      <text x="58" y="216" fill="#9ca3af" font-size="10.5">${en?'Get Contents of URL':'取得 URL 內容'}</text>
+      <text x="58" y="229" fill="#6b7280" font-size="8.5">${en?'✕ Not this one':'✕ 不要選這個'}</text>
+
+      <!-- Red highlight -->
+      <rect class="sc-red-pulse" x="13" y="141" width="194" height="52" rx="13" fill="rgba(255,59,48,0.13)" stroke="#ff3b30" stroke-width="2.8"/>
+      <path d="M110 120 L110 137" fill="none" stroke="#ff3b30" stroke-width="2.2" marker-end="url(#scArr3)"/>
+      ${badge(20, 143, '3')}
+    </svg>`;
+  }
+
+  // Step 4: Paste URL + Tap blue variable chips above keyboard -> Done
+  return `<svg viewBox="0 0 220 272" aria-hidden="true">
+    <defs>
+      <marker id="scArr4" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+        <path d="M0,0 L7,3.5 L0,7 Z" fill="#ff3b30"/>
+      </marker>
+    </defs>
+    ${frameHead(en?'Open URLs':'打開 URL', en?'Done':'完成', '#0a84ff')}
+
+    <!-- URL Input Box -->
+    <rect x="16" y="53" width="188" height="82" rx="12" fill="#1c202b" stroke="rgba(56,229,176,0.4)"/>
+    <text x="24" y="69" fill="#9ca3af" font-size="9.5" font-weight="600">${isSms?(en?'2. Open URL (paste link):':'2. 打開 URL（貼上複製的網址）：'):(en?'URL (paste copied link):':'URL（貼上剛複製的網址）：')}</text>
+    ${isSms ? `
+      <text x="24" y="88" fill="#38e5b0" font-size="10" font-family="monospace">.../biji-demo/?sms=</text>
+      <rect x="24" y="96" width="94" height="20" rx="6" fill="#0a84ff"/>
+      <text x="71" y="109.5" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">${en?'URL Encoded Text':'已編碼的 URL'}</text>
+    ` : `
+      <text x="24" y="87" fill="#38e5b0" font-size="9.8" font-family="monospace">.../biji-demo/?add=1</text>
+      <text x="24" y="105" fill="#e5e7eb" font-size="9.8" font-family="monospace">&amp;merchant=</text>
+      <rect x="92" y="93" width="44" height="17" rx="5.5" fill="#0a84ff"/>
+      <text x="114" y="104.5" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">${en?'Merchant':'商家'}</text>
+      <text x="24" y="124" fill="#e5e7eb" font-size="9.8" font-family="monospace">&amp;amount=</text>
+      <rect x="82" y="112" width="44" height="17" rx="5.5" fill="#0a84ff"/>
+      <text x="104" y="123.5" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">${en?'Amount':'金額'}</text>
+    `}
+
+    <!-- Keyboard Variable Bar -->
+    <text x="18" y="152" fill="#9ca3af" font-size="9" font-weight="600">${en?'TAP BLUE VARIABLES ABOVE KEYBOARD':'點鍵盤上方的藍色變數膠囊替換'}</text>
+    <rect x="14" y="158" width="192" height="36" rx="10" fill="#252936" stroke="rgba(255,255,255,0.1)"/>
+    ${isSms ? `
+      <rect x="22" y="165" width="96" height="22" rx="7" fill="#0a84ff"/>
+      <text x="70" y="179.5" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">${en?'URL Encoded Text':'已編碼的 URL'}</text>
+      <rect x="124" y="165" width="72" height="22" rx="7" fill="#374151"/>
+      <text x="160" y="179.5" text-anchor="middle" fill="#d1d5db" font-size="9.5">${en?'Message':'訊息內容'}</text>
+    ` : `
+      <rect x="22" y="165" width="56" height="22" rx="7" fill="#0a84ff"/>
+      <text x="50" y="179.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">${en?'Merchant':'商家'}</text>
+      <rect x="84" y="165" width="56" height="22" rx="7" fill="#0a84ff"/>
+      <text x="112" y="179.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">${en?'Amount':'金額'}</text>
+      <rect x="146" y="165" width="50" height="22" rx="7" fill="#374151"/>
+      <text x="171" y="179.5" text-anchor="middle" fill="#d1d5db" font-size="10">${en?'Card':'卡片'}</text>
+    `}
+
+    <!-- Simulated Keyboard -->
+    <rect x="14" y="200" width="192" height="58" rx="10" fill="#181b23"/>
+    <g fill="#2b303d">
+      <rect x="20" y="207" width="20" height="18" rx="4"/><rect x="44" y="207" width="20" height="18" rx="4"/><rect x="68" y="207" width="20" height="18" rx="4"/><rect x="92" y="207" width="20" height="18" rx="4"/><rect x="116" y="207" width="20" height="18" rx="4"/><rect x="140" y="207" width="20" height="18" rx="4"/><rect x="164" y="207" width="34" height="18" rx="4"/>
+      <rect x="28" y="231" width="24" height="18" rx="4"/><rect x="56" y="231" width="96" height="18" rx="4"/><rect x="156" y="231" width="42" height="18" rx="4"/>
+    </g>
+
+    <!-- Red highlights -->
+    <rect class="sc-red-pulse" x="14" y="51" width="192" height="86" rx="12" fill="none" stroke="#ff3b30" stroke-width="2.4"/>
+    <rect class="sc-red-pulse" x="18" y="161" width="${isSms?'104':'126'}" height="30" rx="9" fill="rgba(255,59,48,0.14)" stroke="#ff3b30" stroke-width="2.6"/>
+    <rect class="sc-red-pulse" x="162" y="27" width="42" height="22" rx="8" fill="rgba(255,59,48,0.14)" stroke="#ff3b30" stroke-width="2"/>
+    <path d="M84 160 C84 146 105 144 105 139" fill="none" stroke="#ff3b30" stroke-width="2.2" marker-end="url(#scArr4)"/>
+    ${badge(20, 53, '4')}
+  </svg>`;
+}
+
 function renderAuto(){
   const urls = SC_URLS();
   const learnedCount = Object.keys(USER_RULES).length;
   const en = S.lang==='en';
+  const mode = S.scMode === 'b' ? 'b' : 'a';
+  const step = Math.min(4, Math.max(1, Number(S.scStep)||1));
+  const activeUrl = urls[mode];
+  const hasIcloudUrl = typeof SHORTCUT_ICLOUD_URL === 'string' && SHORTCUT_ICLOUD_URL.trim().length > 0;
+
+  const frames = [
+    {
+      n:1,
+      tag: en ? 'Shortcuts Tab' : '捷徑底部導覽',
+      pill: en ? '1 Auto' : '1 自動化',
+      desc: en
+        ? 'Tap <b>"Automation"</b> at the bottom center, then tap <b>"+"</b> at top right.'
+        : '點底部正中間「<b>自動化</b>」，再點右上角「<b>＋</b>」'
+    },
+    {
+      n:2,
+      tag: mode==='a' ? (en ? 'Apple Pay Trigger' : '選交易＋立即執行') : (en ? 'Bank SMS Trigger' : '選訊息＋立即執行'),
+      pill: mode==='a' ? (en ? '2 Trans.' : '2 選交易') : (en ? '2 Message' : '2 選訊息'),
+      desc: mode==='a'
+        ? (en ? 'Choose <b>"Transaction"</b>, be sure to check <b>"Run Immediately"</b>, then tap <b>"Next"</b>.' : '選「<b>交易</b>」，務必勾選「<b>立即執行</b>」，按「<b>下一步</b>」')
+        : (en ? 'Choose <b>"Message"</b> (filter keyword like "spent"), check <b>"Run Immediately"</b>, tap <b>"Next"</b>.' : '選「<b>訊息</b>」（條件設消費/刷卡），勾「<b>立即執行</b>」按「<b>下一步</b>」')
+    },
+    {
+      n:3,
+      tag: en ? 'Add Open URLs' : '搜尋打開 URL',
+      pill: en ? '3 Action' : '3 打開URL',
+      desc: mode==='a'
+        ? (en ? 'Tap <b>"New Blank Automation"</b> → search &amp; pick <b>"Open URLs"</b>.' : '點「<b>新增空白自動化</b>」→ 搜尋並點選「<b>打開 URL</b>」')
+        : (en ? 'Add <b>"URL Encode"</b> on Message first, then search &amp; pick <b>"Open URLs"</b>.' : '先加「<b>URL 編碼</b>」編碼訊息，再搜尋並點選「<b>打開 URL</b>」')
+    },
+    {
+      n:4,
+      tag: en ? 'Variables & Done' : '貼網址換藍色變數',
+      pill: en ? '4 Done!' : '4 填變數',
+      desc: mode==='a'
+        ? (en ? 'Paste the copied URL, replace <b>[Merchant]</b> &amp; <b>[Amount]</b> with the <span class="sc-hl-blue">blue keyboard variables</span> → tap <b>"Done"</b>!' : '貼上剛複製的網址，把【商家】換點鍵盤上的<span class="sc-hl-blue">「商家」</span>、把【金額】換點<span class="sc-hl-blue">「金額」</span>→ 按「<b>完成</b>」就永久全自動！')
+        : (en ? 'Paste the copied URL, replace <b>[Message]</b> with <span class="sc-hl-blue">URL Encoded Text</span> → tap <b>"Done"</b>!' : '貼上剛複製的網址，把【訊息內容】換點上一步的<span class="sc-hl-blue">「已編碼的 URL」</span>→ 按「<b>完成</b>」就永久全自動！')
+    }
+  ];
+
   view.innerHTML = `
     <div class="top-bar"><h1 class="brand-title">${T('autoTitle')}</h1></div>
+
+    <div class="card sc-guide-card" id="scGuideSection">
+      <div class="sc-guide-head">
+        <span class="sc-guide-badge">📲 ${en?'30s Visual Guide':'看圖照紅圈點 · 30 秒開通'}</span>
+        <span class="sc-guide-swipe-hint">${en?'Swipe 1 → 4':'左右滑看 1 → 4'}</span>
+      </div>
+      <h2>${en?'Follow the Red Circles — 4 Taps to Auto-Log':'照著紅圈點 4 下，從此免手動記帳'}</h2>
+      <p class="sc-guide-sub">${en?'No bank login required. Works with iPhone built-in Shortcuts app.':'免註冊、免綁網銀，用 iPhone 內建「捷徑」照紅圈點完就永久全自動。'}</p>
+
+      <div class="seg" style="margin-bottom:10px">
+        <button data-scmode="a" class="${mode==='a'?'on':''}">${en?'💳 Apple Pay (Tap)':'💳 交易（Apple Pay）'}</button>
+        <button data-scmode="b" class="${mode==='b'?'on':''}">${en?'📩 Bank SMS':'📩 訊息（銀行簡訊）'}</button>
+      </div>
+
+      ${hasIcloudUrl ? `<a class="cta sc-icloud-btn" href="${esc(SHORTCUT_ICLOUD_URL.trim())}" target="_blank" rel="noopener">⚡ ${en?'Install Official iCloud Shortcut (1-Tap)':'一鍵安裝官方捷徑（iCloud）'}</a>` : ''}
+
+      <div class="sc-cta-row">
+        <button class="sc-copy-big" data-copy-sc="${mode}">📋 ${en?'1. Copy Dedicated URL':'① 一鍵複製專用網址'}</button>
+        <a class="sc-open-big" href="shortcuts://">↗ ${en?'2. Open Shortcuts App':'② 直接打開 iPhone 捷徑 App'}</a>
+      </div>
+
+      <div class="code-box">${esc(activeUrl)}</div>
+
+      <div class="sc-step-pills">
+        ${frames.map(f=>`<button class="sc-step-pill ${step===f.n?'on':''}" data-scstep="${f.n}">${f.pill}</button>`).join('')}
+      </div>
+
+      <div class="sc-carousel" id="scCarousel">
+        ${frames.map(f=>`
+          <article class="sc-frame-card" data-frame="${f.n}">
+            <div class="sc-frame-top">
+              <span class="sc-frame-num">${en?`STEP ${f.n} / 4`:`圖解 ${f.n} / 4`}</span>
+              <span class="sc-frame-tag">${f.tag}</span>
+            </div>
+            <div class="sc-frame-svg">${shortcutSvg(f.n, mode, en)}</div>
+            <p class="sc-frame-desc">${f.desc}</p>
+          </article>
+        `).join('')}
+      </div>
+    </div>
 
     <div class="card auto-card hi">
       <div class="top">
@@ -1259,55 +1657,29 @@ function renderAuto(){
     </div>
 
     <div class="card auto-card">
-      <span class="plan-badge">${en?'Option A · 30s Setup':'方案 A · 推薦 30 秒裝好'}</span>
-      <div class="top">
-        <div class="ai" style="background:var(--mint-soft);color:var(--mint)">${ico('card')}</div>
-        <div>
-          <h3>${en?'Apple Pay Tap-to-Log Automation':'Apple Pay 刷卡瞬間自動記帳'}</h3>
-          <p>${en?'Zero bank logins. Every time you tap Apple Pay, iOS triggers this URL to log merchant &amp; amount automatically.':'免接銀行網銀密碼，每次 iPhone 感應刷卡瞬間自動寫入帳本。'}</p>
-        </div>
-      </div>
-      <ol class="step-list">
-        <li><span class="step-n">1</span><span>${en?'Open iPhone <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → choose <b>Transaction</b> (Run Immediately).':'打開 iPhone「<b>捷徑</b>」→ 底部「<b>自動化</b>」→ 右上角「<b>＋</b>」選「<b>交易</b>」（設為「立即執行」）。'}</span></li>
-        <li><span class="step-n">2</span><span>${en?'Add action <b>Open URLs</b> (Safari).':'新增動作「<b>打開 URL</b>」。'}</span></li>
-        <li><span class="step-n">3</span><span>${en?'Paste the template below and replace <b>[Merchant]</b> &amp; <b>[Amount]</b> with Shortcut variables:':'貼上下方網址，並把 <b>【商家】</b> 與 <b>【金額】</b> 替換成下方跳出的捷徑變數「<b>商家</b>」「<b>金額</b>」：'}</span></li>
-      </ol>
-      <div class="code-box">${esc(urls.a)}</div>
-      <div class="meta">
-        <span>${en?'Optional: &amp;type=income &amp;cat=food &amp;note=...':'可選參數：&amp;type=income、&amp;cat=...、&amp;note=...'}</span>
-        <button class="act" data-copy-sc="a">${en?'Copy Template A':'複製方案 A 網址'}</button>
-      </div>
-    </div>
-
-    <div class="card auto-card">
-      <span class="plan-badge blue">${en?'Option B · Bank SMS':'方案 B · 銀行簡訊自動解析'}</span>
-      <div class="top">
-        <div class="ai" style="background:rgba(56,189,248,.15);color:#38bdf8">${ico('mail')}</div>
-        <div>
-          <h3>${en?'Bank SMS / Card Alert Auto-Log':'銀行簡訊自動記帳'}</h3>
-          <p>${en?'Automatically parses merchant, amount, income/expense, and category from incoming SMS alerts.':'收到刷卡或入帳簡訊時自動拆解商家、金額、收支類型與分類。'}</p>
-        </div>
-      </div>
-      <ol class="step-list blue">
-        <li><span class="step-n">1</span><span>${en?'iPhone <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>Message</b> (filter by keyword like "spent" or "card").':'iPhone「<b>捷徑</b>」→「<b>自動化</b>」→「<b>＋</b>」選「<b>訊息</b>」（條件包含「消費」或「刷卡」）。'}</span></li>
-        <li><span class="step-n">2</span><span>${en?'Add action <b>URL Encode</b> on Shortcut Input <b>Message</b> first so line breaks &amp; $ signs never break the link.':'先加動作「<b>URL 編碼</b>」編碼「<b>訊息內容</b>」（先編碼接打開 URL 最穩，不怕換行或 $ 符號截斷）。'}</span></li>
-        <li><span class="step-n">3</span><span>${en?'Add <b>Open URLs</b> with the template below and insert the <b>URL Encoded Text</b> at <b>[Message]</b>:':'再接「<b>打開 URL</b>」貼上下方網址，把 <b>【訊息內容】</b> 換成上一步的「<b>已編碼的 URL</b>」：'}</span></li>
-      </ol>
-      <div class="code-box">${esc(urls.b)}</div>
-      <div class="auto-tip">${en?'Tip: You can also paste any bank SMS manually anytime.':'提示：也支援在首頁點「貼上刷卡通知」手動貼上任何銀行／LINE 通知秒拆帳。'}</div>
-      <div class="meta">
-        <button class="act" data-open="paste">${en?'Paste Alert Now':'手動貼上通知'}</button>
-        <button class="act" data-copy-sc="b">${en?'Copy Template B':'複製方案 B 網址'}</button>
-      </div>
-    </div>
-
-    <div class="card auto-card">
       <div class="top">
         <div class="ai" style="background:rgba(167,139,250,.16);color:#a78bfa">${ico('spark')}</div>
         <div><h3>${en?'Personal Merchant Memory':'個人商家記憶字典'}</h3><p>${en?'Tap any entry to change its category once—Biji remembers that merchant forever on your device.':'點任一筆帳目改一次分類並勾選記住這家店，以後神祕抬頭永遠 100% 歸對。'}</p></div>
       </div>
       <div class="meta"><span>${en?`Learned <b>${learnedCount}</b> custom rules`:`目前已記住 <b>${learnedCount}</b> 家專屬規則`}</span>${learnedCount?`<button class="act" data-clear-rules>${en?'Reset':'清除記憶'}</button>`:''}</div>
     </div>`;
+
+  const car = $('#scCarousel');
+  if(car){
+    car.addEventListener('scroll', () => {
+      const cards = car.querySelectorAll('[data-frame]');
+      let best = 1, bestDist = Infinity;
+      const carLeft = car.getBoundingClientRect().left;
+      cards.forEach(c => {
+        const dist = Math.abs(c.getBoundingClientRect().left - carLeft);
+        if(dist < bestDist){ bestDist = dist; best = Number(c.dataset.frame) || 1; }
+      });
+      if(best !== S.scStep){
+        S.scStep = best;
+        document.querySelectorAll('[data-scstep]').forEach(b=>b.classList.toggle('on', Number(b.dataset.scstep)===best));
+      }
+    }, {passive:true});
+  }
 }
 
 const IMPORT_SRCS = [
@@ -1381,7 +1753,7 @@ function renderPro(){
     </div>`;
 }
 
-/* ── 首次開啟全螢幕 3 步驟上車精靈 ── */
+/* ── 首次開啟極簡 1 頁導入：只設定初始資產，3 秒進乾淨帳本 ── */
 function isOnboarded(){ try { return localStorage.getItem(ONBOARD_KEY) === '1'; } catch { return true; } }
 function markOnboarded(){ try { localStorage.setItem(ONBOARD_KEY, '1'); } catch {} }
 function closeOnboard(mark=true){
@@ -1389,11 +1761,9 @@ function closeOnboard(mark=true){
   const el = $('#onboardModal');
   if(el) el.classList.remove('on');
 }
-let obStep = 1;
 let obDraft = null;
-function openOnboard(forceStep){
+function openOnboard(){
   const el = $('#onboardModal'); if(!el) return;
-  if(forceStep) obStep = forceStep;
   if(!obDraft){
     const a = S.assets || {cash:0, bank:0, invest:0};
     obDraft = {
@@ -1402,107 +1772,49 @@ function openOnboard(forceStep){
       invest: a.invest > 0 ? String(a.invest) : ''
     };
   }
-  const drawWizard = () => {
+  const drawOnboard = () => {
     const en = S.lang === 'en';
-    const urls = SC_URLS();
-    const stepPills = `
-      <div class="ob-steps">
-        <div class="ob-step-pill ${obStep===1?'on':'done'}">${en?'1 · Auto-Log':'1 · 自動記帳'}</div>
-        <div class="ob-step-pill ${obStep===2?'on':''}">${en?'2 · Assets':'2 · 初始資產'}</div>
-        <div class="ob-step-pill">${en?'3 · Start':'3 · 開始記帳'}</div>
-      </div>`;
-
-    if(obStep === 1){
-      el.innerHTML = `<div class="onboard-card">
-        <div class="onboard-top">
-          <span class="onboard-badge">⚡ ${en ? 'Step 1 / 2 · Auto-Log' : 'Step 1 / 2 · 30 秒開通'}</span>
-          <div class="onboard-top-r">
-            <button class="lang-btn" data-toggle-lang>${en ? '繁中' : 'EN'}</button>
-          </div>
+    const sumInit = (Math.max(0, Math.round(parseFloat(obDraft.cash)||0)))
+      + (Math.max(0, Math.round(parseFloat(obDraft.bank)||0)))
+      + (Math.max(0, Math.round(parseFloat(obDraft.invest)||0)));
+    el.innerHTML = `<div class="onboard-card">
+      <div class="onboard-top">
+        <span class="onboard-badge">✨ ${en ? 'Local-First · 0 Fake Data' : '嗶記 Biji · 本機私密帳本'}</span>
+        <div class="onboard-top-r">
+          <button class="lang-btn" data-toggle-lang>${en ? '繁中' : 'EN'}</button>
         </div>
-        ${stepPills}
-        <h2 id="onboardTitle">${en ? 'Enable Card / SMS Auto-Log' : '開通刷卡／簡訊自動記帳捷徑'}</h2>
-        <p class="onboard-lead">${en
-          ? 'To achieve <b>auto-logging right when you tap a card or receive a bank SMS</b>, just turn on iPhone Shortcuts—no sign-up, no bank logins, data stays strictly on your phone.'
-          : '要實現<b>刷卡／收簡訊就自動記帳</b>，只需要開啟 iPhone 捷徑（免註冊、免綁網銀、資料只存你這支手機）'}</p>
-        <div class="onboard-list">
-          <div class="onboard-item">
-            <span class="oi">🔒</span>
-            <div>
-              <b>${en ? '100% Private on Your Phone' : '100% 獨立存在你手機'}</b>
-              <p>${en ? 'Starts cleanly at $0 on this device only—never mixed with anyone else.' : '從乾淨 NT$0 開始，資料只存這支手機，不跟別人混帳。'}</p>
-            </div>
-          </div>
-          <div class="onboard-item hi">
-            <span class="oi">📱</span>
-            <div>
-              <b>${en ? 'Add to Home Screen Like a Real App' : 'Safari 加入主畫面變真 App'}</b>
-              <p>${en ? 'Tap Share → Add to Home Screen in Safari for full-screen use.' : 'Safari 點「分享 → 加入主畫面」即可全螢幕使用。'}</p>
-            </div>
-          </div>
+      </div>
+      <h2 id="onboardTitle">${en ? 'Welcome to Biji' : '歡迎來到 嗶記 Biji'}</h2>
+      <p class="onboard-lead">${en
+        ? 'No sign-up, no bank login—your data stays <b>100% on this phone</b>.'
+        : '免註冊、免綁網銀，資料 <b>100% 只存在你這支手機</b>'}</p>
+      <div class="ob-assets-form">
+        <div class="ob-asset-row">
+          <label for="obCash">💵 ${en ? 'Cash (Wallet)' : '現金（錢包）'}</label>
+          <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="obCash" type="number" inputmode="numeric" min="0" placeholder="${en?'Optional':'選填，可留白'}" value="${esc(obDraft.cash)}"></div>
         </div>
-        <div class="ob-setup-box">
-          <div class="ob-setup-head">
-            <b>${en ? '👇 Just tap to copy & open Shortcuts' : '👇 用點的就行（先複製連結，再打開捷徑貼上）'}</b>
-          </div>
-          <div class="ob-copy-row">
-            <button class="ob-copy-btn" data-ob-copy="a">${en ? 'Copy Apple Pay Link' : '複製 Apple Pay 專用連結'}</button>
-            <button class="ob-copy-btn" data-ob-copy="b">${en ? 'Copy Bank SMS Link' : '複製銀行簡訊專用連結'}</button>
-          </div>
-          <a class="ob-sc-link" href="shortcuts://">${en ? 'Open iPhone Shortcuts App ↗' : '點我直接打開 iPhone 捷徑 App ↗'}</a>
+        <div class="ob-asset-row">
+          <label for="obBank">🏦 ${en ? 'Bank Accounts' : '銀行存款'}</label>
+          <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="obBank" type="number" inputmode="numeric" min="0" placeholder="${en?'Optional':'選填，可留白'}" value="${esc(obDraft.bank)}"></div>
         </div>
-        <div class="onboard-actions">
-          <button class="cta" id="obNext1">${en ? 'Next: Enter Initial Assets →' : '下一步：填我的初始資產 →'}</button>
-          <div class="ob-sub-links">
-            <button class="ob-text-link" id="obSkipAll">${en ? 'Skip for now' : '先跳過'}</button>
-          </div>
+        <div class="ob-asset-row">
+          <label for="obInvest">📈 ${en ? 'Investments' : '投資帳戶'}</label>
+          <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="obInvest" type="number" inputmode="numeric" min="0" placeholder="${en?'Optional':'選填，可留白'}" value="${esc(obDraft.invest)}"></div>
         </div>
-      </div>`;
-    } else {
-      const sumInit = (Math.max(0, Math.round(parseFloat(obDraft.cash)||0)))
-        + (Math.max(0, Math.round(parseFloat(obDraft.bank)||0)))
-        + (Math.max(0, Math.round(parseFloat(obDraft.invest)||0)));
-      el.innerHTML = `<div class="onboard-card">
-        <div class="onboard-top">
-          <span class="onboard-badge">💎 ${en ? 'Step 2 / 2 · Assets' : 'Step 2 / 2 · 初始資產'}</span>
-          <div class="onboard-top-r">
-            <button class="lang-btn" data-toggle-lang>${en ? '繁中' : 'EN'}</button>
-          </div>
+        <div class="ob-asset-total">
+          <span>${en ? 'Starting Net Worth' : '初始總資產合計'}</span>
+          <strong class="num" id="obAssetSum">${T('cur')}${fmt(sumInit)}</strong>
         </div>
-        ${stepPills}
-        <h2 id="onboardTitle">${en ? 'Enter Your Initial Assets (Optional)' : '填我的初始資產狀況（選填）'}</h2>
-        <p class="onboard-lead">${en
-          ? 'Leave blank or enter 0 if you prefer. Stored only on your phone and editable anytime.'
-          : '可留白或填 0，只存在你自己手機，以後隨時可改。'}</p>
-        <div class="ob-assets-form">
-          <div class="ob-asset-row">
-            <label for="obCash">💵 ${en ? 'Cash (Wallet)' : '現金（錢包）'}</label>
-            <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="obCash" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(obDraft.cash)}"></div>
-          </div>
-          <div class="ob-asset-row">
-            <label for="obBank">🏦 ${en ? 'Bank Accounts' : '銀行存款'}</label>
-            <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="obBank" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(obDraft.bank)}"></div>
-          </div>
-          <div class="ob-asset-row">
-            <label for="obInvest">📈 ${en ? 'Investments' : '投資帳戶'}</label>
-            <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="obInvest" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(obDraft.invest)}"></div>
-          </div>
-          <div class="ob-asset-total">
-            <span>${en ? 'Total Initial Assets' : '初始總資產合計'}</span>
-            <strong class="num" id="obAssetSum">${T('cur')}${fmt(sumInit)}</strong>
-          </div>
+      </div>
+      <div class="onboard-actions">
+        <button class="cta" id="obFinish">${en ? 'Open My Ledger →' : '開始我的記帳本 →'}</button>
+        <div class="ob-sub-links">
+          <button class="ob-text-link" id="obLoadDemo">${en ? 'Browse sample entries first' : '先逛逛範例帳目'}</button>
         </div>
-        <div class="onboard-actions">
-          <button class="cta" id="obFinish">${en ? 'Finish Setup & Start! ✓' : '完成設定，開始記帳！✓'}</button>
-          <div class="ob-sub-links">
-            <button class="ob-text-link" id="obBack1">${en ? '← Back' : '← 上一步'}</button>
-            <button class="ob-text-link" id="obLoadDemo">${en ? 'Want to preview samples?' : '想先看範例帳目？'}</button>
-          </div>
-        </div>
-      </div>`;
-    }
+      </div>
+    </div>`;
   };
-  drawWizard();
+  drawOnboard();
   el.classList.add('on');
   el.oninput = e => {
     if(e.target.id === 'obCash') obDraft.cash = e.target.value;
@@ -1518,53 +1830,22 @@ function openOnboard(forceStep){
   };
   el.onclick = e => {
     const en = S.lang === 'en';
-    const urls = SC_URLS();
-    const copyBtn = e.target.closest('[data-ob-copy]');
-    if(copyBtn){
-      const key = copyBtn.dataset.obCopy === 'b' ? 'b' : 'a';
-      S.shortcutReady = true; saveState();
-      copyBtn.classList.add('copied');
-      copyText(
-        urls[key],
-        en ? 'Copied!' : '已複製！',
-        en ? 'Copied link template' : '已複製捷徑連結！'
-      );
-      return;
-    }
-    if(e.target.id === 'obNext1'){
-      obStep = 2;
-      drawWizard();
-      return;
-    }
-    if(e.target.id === 'obBack1'){
-      obStep = 1;
-      drawWizard();
-      return;
-    }
-    if(e.target.id === 'obSkipAll'){
-      markOnboarded();
-      S.tab = 'home';
-      saveState();
-      closeOnboard(true);
-      obDraft = null; obStep = 1;
-      view.scrollTop = 0;
-      render();
-      return;
-    }
     if(e.target.id === 'obFinish'){
       S.assets = {
         cash: Math.max(0, Math.round(parseFloat(obDraft.cash)||0)),
         bank: Math.max(0, Math.round(parseFloat(obDraft.bank)||0)),
         invest: Math.max(0, Math.round(parseFloat(obDraft.invest)||0))
       };
+      S.tx = [];
+      S.isDemoData = false;
       markOnboarded();
       S.tab = 'home';
       saveState();
       closeOnboard(true);
-      obDraft = null; obStep = 1;
+      obDraft = null;
       view.scrollTop = 0;
       render();
-      toast(en ? 'Setup complete! Your clean ledger is ready.' : '設定完成！歡迎進入你的乾淨帳本', {ok:true});
+      toast(en ? 'Your clean ledger is ready!' : '歡迎進入你的乾淨帳本！', {ok:true});
       return;
     }
     if(e.target.id === 'obLoadDemo'){
@@ -1575,7 +1856,7 @@ function openOnboard(forceStep){
       S.tab = 'home';
       saveState();
       closeOnboard(true);
-      obDraft = null; obStep = 1;
+      obDraft = null;
       view.scrollTop = 0;
       render();
       toast(en ? 'Sample entries loaded' : '已載入範例帳目，隨時可清空開始記真帳', {ok:true});
@@ -1880,7 +2161,7 @@ function exportCSV(){
 
 /* ── 事件綁定 ── */
 document.addEventListener('click', e=>{
-  const t = e.target.closest('[data-tab],[data-go],[data-mshift],[data-hfilter],[data-open],[data-edit],[data-repay],[data-clear-demo],[data-load-demo],[data-try-sim],[data-edit-assets],[data-open-onboard],[data-chart],[data-ctype],[data-cat],[data-day],[data-clear],[data-cancel],[data-copy-sc],[data-test-sc],[data-clear-rules],[data-isrc],[data-export],[data-wipe],[data-theme],[data-bill],[data-feedback],[data-toggle-lang]');
+  const t = e.target.closest('[data-tab],[data-go],[data-go-guide],[data-scmode],[data-scstep],[data-mshift],[data-hfilter],[data-open],[data-edit],[data-repay],[data-clear-demo],[data-load-demo],[data-try-sim],[data-edit-assets],[data-open-onboard],[data-chart],[data-ctype],[data-cat],[data-day],[data-clear],[data-cancel],[data-copy-sc],[data-test-sc],[data-clear-rules],[data-isrc],[data-export],[data-wipe],[data-theme],[data-bill],[data-feedback],[data-toggle-lang]');
   if(!t) return;
   const d = t.dataset;
   const en = S.lang==='en';
@@ -1891,7 +2172,28 @@ document.addEventListener('click', e=>{
     if($('#onboardModal')?.classList.contains('on')) openOnboard();
     toast(S.lang==='en'?'Switched to English ($)':'已切換繁體中文（NT$）'); return;
   }
-  if(d.openOnboard!==undefined){ openOnboard(1); return; }
+  if(d.openOnboard!==undefined){ openOnboard(); return; }
+  if(d.goGuide!==undefined){
+    S.tab = 'auto';
+    S.scStep = 1;
+    view.scrollTop = 0;
+    render();
+    return;
+  }
+  if(d.scmode){
+    S.scMode = d.scmode === 'b' ? 'b' : 'a';
+    S.scStep = 1;
+    render();
+    return;
+  }
+  if(d.scstep){
+    const n = Math.min(4, Math.max(1, Number(d.scstep)||1));
+    S.scStep = n;
+    document.querySelectorAll('[data-scstep]').forEach(b=>b.classList.toggle('on', Number(b.dataset.scstep)===n));
+    const card = document.querySelector(`#scCarousel [data-frame="${n}"]`);
+    if(card) card.scrollIntoView({behavior:'smooth', inline:'start', block:'nearest'});
+    return;
+  }
   if(d.editAssets!==undefined){ openAssetsSheet(); return; }
   if(d.trySim!==undefined){
     const sim = new URLSearchParams('add=1&merchant=STARBUCKS&amount=165');
@@ -1928,10 +2230,12 @@ document.addEventListener('click', e=>{
     const urls = SC_URLS();
     const key = d.copySc==='b' ? 'b' : 'a';
     S.shortcutReady = true; saveState();
+    t.classList.add('copied');
+    t.textContent = en ? '✓ URL Copied!' : '✓ 已複製專用網址！';
     copyText(
       urls[key],
-      en ? `Copied Option ${key.toUpperCase()} URL template!` : `已複製方案 ${key.toUpperCase()} 捷徑網址模板！`,
-      en ? 'Long-press the box above to copy' : '請長按上方框內文字複製'
+      en ? 'Copied shortcut URL! Now tap "Open Shortcuts App".' : '已複製專用網址！接著點右邊「打開捷徑 App」',
+      en ? 'Long-press the URL box below to copy' : '請長按下方網址框複製'
     );
     return;
   }
