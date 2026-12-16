@@ -338,7 +338,37 @@ body.rec .pitch{display:none}
 .sc-guide-swipe-hint{font-size:11px;color:var(--mute);font-weight:500}
 .sc-guide-card h2{font-size:17.5px;font-weight:700;margin:2px 0 4px;letter-spacing:-.02em;line-height:1.3}
 .sc-guide-sub{margin:0 0 12px;font-size:12px;color:var(--mute);line-height:1.55}
-.sc-icloud-btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin:0 0 10px}
+.sc-icloud-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:15px 16px;border-radius:16px;margin:0;text-decoration:none;text-align:center;line-height:1.35;
+  background:linear-gradient(135deg,#4ef0be,#22c997);color:var(--mint-ink);font-weight:800;font-size:14.5px;
+  box-shadow:0 12px 28px rgba(56,229,176,.26);transition:transform .15s var(--ease),filter .15s var(--ease);
+}
+.sc-icloud-btn:active{transform:scale(.98)}
+.sc-two-steps{display:grid;gap:8px;margin-top:11px;text-align:left}
+.sc-two-step{
+  display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:14px;
+  background:rgba(56,229,176,.07);border:1px solid rgba(56,229,176,.22);
+  font-size:12px;color:var(--ink-2);line-height:1.55;
+}
+.sc-two-n{
+  width:20px;height:20px;border-radius:99px;flex:none;display:grid;place-items:center;margin-top:1px;
+  background:var(--mint-soft);color:var(--mint);font-size:11px;font-weight:800;
+}
+.sc-two-step b{display:block;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.35}
+.sc-two-step span{display:block;margin-top:2px;color:var(--ink-2)}
+.sc-manual-details{
+  margin-top:14px;border-radius:16px;background:rgba(255,255,255,.03);
+  border:1px solid var(--stroke);overflow:hidden;
+}
+.sc-manual-details summary{
+  padding:12px 14px;cursor:pointer;font-size:12.5px;font-weight:650;color:var(--ink-2);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;
+}
+.sc-manual-details summary::-webkit-details-marker{display:none}
+.sc-manual-details .sc-det-arr{transition:transform .2s var(--ease);color:var(--mint);font-size:13px}
+.sc-manual-details[open] .sc-det-arr{transform:rotate(180deg)}
+.sc-manual-body{padding:12px 12px 14px;border-top:1px solid var(--stroke)}
 .sc-cta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .sc-copy-big,.sc-open-big{
   display:flex;align-items:center;justify-content:center;gap:6px;
@@ -395,6 +425,8 @@ body.rec .pitch{display:none}
 .screen[data-theme="light"] .sc-step-pill{background:#f1f5f9;color:#64748b}
 .screen[data-theme="light"] .sc-step-pill.on{background:rgba(255,59,48,.12);color:#dc2626;border-color:rgba(220,38,38,.45)}
 .screen[data-theme="light"] .sc-open-big{color:#0284c7;background:rgba(2,132,199,.1);border-color:rgba(2,132,199,.3)}
+.screen[data-theme="light"] .sc-two-step{background:rgba(5,150,105,.06);border-color:rgba(5,150,105,.2)}
+.screen[data-theme="light"] .sc-manual-details{background:#f8fafc}
 .screen[data-theme="light"] .empty-exp-card{background:#fff}
 .screen[data-theme="light"] .empty-exp-card.primary{background:rgba(5,150,105,.08)}
 .screen[data-theme="light"] .empty-exp-card.guide{background:rgba(2,132,199,.07)}
@@ -630,7 +662,7 @@ textarea.note-in{min-height:96px;resize:vertical;line-height:1.6}
 const STORE_KEY = 'biji_beta_v3_state';
 const RULES_KEY = 'biji_beta_v3_rules';
 const ONBOARD_KEY = 'biji_onboarded_v1';
-const SHORTCUT_ICLOUD_URL = '';
+const SHORTCUT_ICLOUD_URL = 'https://www.icloud.com/shortcuts/e8a4d8bf704f4b91aab98418d3e6390d';
 
 const SVG = {
   food:'<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M6 1v3M10 1v3M14 1v3"/>',
@@ -1016,7 +1048,7 @@ const SC_URLS = () => {
         b: `${b}?lang=en&sms=[Message]`
       }
     : {
-        a: `${b}?add=1&merchant=【商家】&amount=【金額】`,
+        a: `${b}?add=1&merchant=【商家】&amount=【數量】`,
         b: `${b}?sms=【訊息內容】`
       };
 };
@@ -1113,6 +1145,31 @@ function txRow(t){
   </button>`;
 }
 
+function icloudHeroHtml(en){
+  const url = typeof SHORTCUT_ICLOUD_URL === 'string' ? SHORTCUT_ICLOUD_URL.trim() : '';
+  if(!url) return '';
+  const btnText = en
+    ? '⚡ Install Biji Apple Pay Shortcut (5-Sec Setup) ↗'
+    : '⚡ 一鍵安裝《嗶記》Apple Pay 自動記帳（5 秒搞定）↗';
+  return `<a class="sc-icloud-btn" data-icloud-install href="${esc(url)}" target="_blank" rel="noopener">${btnText}</a>
+    <div class="sc-two-steps">
+      <div class="sc-two-step">
+        <span class="sc-two-n">1</span>
+        <div>
+          <b>${en ? '① Tap button → Tap "Add Shortcut"' : '① 點按鈕 → 按「加入捷徑」'}</b>
+          <span>${en ? 'All URLs and auto-categorization rules are pre-configured—zero manual typing.' : '所有網址與自動分類規則都已寫好，零手動拼湊。'}</span>
+        </div>
+      </div>
+      <div class="sc-two-step">
+        <span class="sc-two-n">2</span>
+        <div>
+          <b>${en ? '② Pick your card &amp; you\'re done' : '② 換成你的卡片就完工'}</b>
+          <span>${en ? 'In Shortcuts, tap the card name at the top to switch to your Apple Pay card and confirm Automation is enabled (green). Every tap logs automatically! (Note: If your card isn\'t listed yet, tap "Edit" to select it. No sign-up, zero servers—data stays on your phone.)' : '進捷徑點最上方卡片名字改成自己的 Apple Pay 信用卡，確認「自動化操作」為開啟（綠燈），下次感應付款就自動記帳！（註：若選單裡沒有先出現自己的卡，點「編輯」選卡即可；免註冊、零伺服器、資料只存你手機。）'}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
 const EN_WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const EN_MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function txList(list, limit){
@@ -1120,7 +1177,8 @@ function txList(list, limit){
   if(!list.length){
     if(S.tx.length === 0){
       return `<div class="empty">
-        <div>${en?'Your ledger is clean and ready! Try either option below:':'乾淨的記帳本已就緒！先玩玩看這兩個功能：'}</div>
+        <div style="margin-bottom:12px">${en?'Your ledger is clean and ready! Set up 5-sec Apple Pay auto-logging:':'乾淨的記帳本已就緒！5 秒安裝 Apple Pay 自動記帳：'}</div>
+        ${icloudHeroHtml(en)}
         <div class="empty-exp-grid">
           <button class="empty-exp-card primary" data-try-sim>
             <div class="eec-ico">⚡</div>
@@ -1133,8 +1191,8 @@ function txList(list, limit){
           <button class="empty-exp-card guide" data-go-guide>
             <div class="eec-ico">📲</div>
             <div class="eec-body">
-              <b>${en?'30s Setup: Auto-Log on Card Tap (Visual Guide)':'📲 30 秒開啟『刷卡自動記帳』（看圖照紅圈點）'}</b>
-              <span>${en?'4 annotated iPhone screenshots—just tap where the red circles point':'4 格模擬 iPhone 畫面＋紅圈箭頭，照點 4 下就永久全自動'}</span>
+              <b>${en?'Manual Setup / Bank SMS Version':'📲 手動設定教學／銀行簡訊版'}</b>
+              <span>${en?'Open Auto-Log tab for 1-tap test, merchant memory & iOS 26 guide':'前往「自動入帳」分頁：1 秒實測、商家記憶與手動圖解'}</span>
             </div>
             <span class="eec-arr">→</span>
           </button>
@@ -1181,8 +1239,8 @@ function renderHome(){
     </div>
 
     ${(S.tx.length > 0 && (S.isDemoData || !S.shortcutReady)) ? `<button class="onboard-hint" data-go-guide>
-      <span>${S.lang==='en' ? '📲 Enable 30s Card Auto-Log (4-step red-circle guide)' : '📲 30 秒開啟『刷卡自動記帳』（看圖照紅圈點）'}</span>
-      <b>${S.lang==='en' ? 'Visual Guide ›' : '看紅圈圖解 ›'}</b>
+      <span>${S.lang==='en' ? '⚡ 5-Sec Install: Biji Apple Pay Auto-Log' : '⚡ 5 秒一鍵安裝《嗶記》Apple Pay 自動記帳'}</span>
+      <b>${S.lang==='en' ? 'Install ›' : '去安裝 ›'}</b>
     </button>` : ''}
 
     ${(() => {
@@ -1373,42 +1431,34 @@ function shortcutSvg(step, mode, en){
           <path d="M0,0 L7,3.5 L0,7 Z" fill="#ff3b30"/>
         </marker>
       </defs>
-      ${frameHead(en?'Automation':'自動化', '＋', '#0a84ff')}
-      <rect x="16" y="56" width="188" height="44" rx="11" fill="#1d212d" stroke="rgba(255,255,255,0.06)"/>
-      <circle cx="35" cy="78" r="11" fill="rgba(56,229,176,0.16)"/>
-      <text x="35" y="82" text-anchor="middle" fill="#38e5b0" font-size="11">💳</text>
-      <text x="54" y="75" fill="#9ca3af" font-size="10.5" font-weight="600">${en?'Apple Pay Tap':'感應刷卡時'}</text>
-      <text x="54" y="89" fill="#6b7280" font-size="9">${en?'Run Immediately':'立即執行 · 打開 URL'}</text>
+      ${frameHead(en?'Library › Automation':'資料庫 › 自動化', '＋', '#0a84ff')}
+      <rect x="16" y="54" width="188" height="44" rx="11" fill="#1d212d" stroke="rgba(255,255,255,0.1)"/>
+      <circle cx="35" cy="76" r="11" fill="rgba(10,132,255,0.2)"/>
+      <text x="35" y="80" text-anchor="middle" fill="#60a5fa" font-size="11">⚡</text>
+      <text x="54" y="73" fill="#f5f6f9" font-size="11" font-weight="700">${en?'Automation (inside Library)':'自動化（位於「資料庫」內）'}</text>
+      <text x="54" y="87" fill="#8e95a8" font-size="8.8">${en?'iOS 26: Library → Automation':'iOS 26 入口：資料庫 → 自動化'}</text>
 
-      <rect x="16" y="108" width="188" height="44" rx="11" fill="#1d212d" stroke="rgba(255,255,255,0.06)"/>
-      <circle cx="35" cy="130" r="11" fill="rgba(52,211,153,0.16)"/>
-      <text x="35" y="134" text-anchor="middle" fill="#34d399" font-size="11">💬</text>
-      <text x="54" y="127" fill="#9ca3af" font-size="10.5" font-weight="600">${en?'Bank SMS Alert':'收到銀行簡訊'}</text>
-      <text x="54" y="141" fill="#6b7280" font-size="9">${en?'Run Immediately':'立即執行 · 打開 URL'}</text>
+      <rect x="16" y="106" width="188" height="42" rx="11" fill="#181c26" stroke="rgba(255,255,255,0.06)"/>
+      <circle cx="35" cy="127" r="11" fill="rgba(56,229,176,0.16)"/>
+      <text x="35" y="131" text-anchor="middle" fill="#38e5b0" font-size="11">💳</text>
+      <text x="54" y="124" fill="#9ca3af" font-size="10.5" font-weight="600">${en?'Apple Pay Tap':'感應刷卡時'}</text>
+      <text x="54" y="138" fill="#6b7280" font-size="9">${en?'Text Pad → Open URLs':'文字墊片 → 打開 URL'}</text>
 
-      <rect x="16" y="164" width="188" height="42" rx="10" fill="rgba(10,132,255,0.09)" stroke="rgba(10,132,255,0.22)" stroke-dasharray="3 3"/>
-      <text x="110" y="189" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="600">${en?'1. Tap Automation  2. Tap ＋':'① 點底部「自動化」 → ② 點右上「＋」'}</text>
+      <rect x="16" y="156" width="188" height="42" rx="11" fill="#181c26" stroke="rgba(255,255,255,0.06)"/>
+      <circle cx="35" cy="177" r="11" fill="rgba(52,211,153,0.16)"/>
+      <text x="35" y="181" text-anchor="middle" fill="#34d399" font-size="11">💬</text>
+      <text x="54" y="174" fill="#9ca3af" font-size="10.5" font-weight="600">${en?'Bank SMS Alert':'收到銀行簡訊'}</text>
+      <text x="54" y="188" fill="#6b7280" font-size="9">${en?'URL Encode → Text Pad → Open URLs':'URL 編碼 → 文字墊片 → 打開 URL'}</text>
 
-      <!-- Bottom iOS Tab Bar -->
-      <rect x="7" y="216" width="206" height="49" rx="12" fill="#1b1f2a"/>
-      <line x1="7" y1="216" x2="213" y2="216" stroke="rgba(255,255,255,0.08)"/>
-      <g fill="#6b7280" text-anchor="middle" font-size="9">
-        <rect x="38" y="224" width="12" height="12" rx="3" fill="none" stroke="#6b7280" stroke-width="1.5"/>
-        <text x="44" y="250">${en?'Shortcuts':'捷徑'}</text>
-        <rect x="170" y="224" width="12" height="12" rx="3" fill="none" stroke="#6b7280" stroke-width="1.5"/>
-        <text x="176" y="250">${en?'Gallery':'資料庫'}</text>
-      </g>
-      <g text-anchor="middle">
-        <circle cx="110" cy="230" r="6.5" fill="none" stroke="#0a84ff" stroke-width="1.8"/>
-        <path d="M110 227v3.5l2.2 1.5" fill="none" stroke="#0a84ff" stroke-width="1.6" stroke-linecap="round"/>
-        <text x="110" y="250" fill="#0a84ff" font-size="10" font-weight="700">${en?'Automation':'自動化'}</text>
-      </g>
+      <rect x="16" y="208" width="188" height="44" rx="10" fill="rgba(10,132,255,0.09)" stroke="rgba(10,132,255,0.24)" stroke-dasharray="3 3"/>
+      <text x="110" y="227" text-anchor="middle" fill="#60a5fa" font-size="9.5" font-weight="700">${en?'1. Open Library → Automation':'① 點「資料庫」→「自動化」'}</text>
+      <text x="110" y="242" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="600">${en?'2. Tap ＋ at top right':'② 再點右上角「＋」新增'}</text>
 
-      <!-- Red circle on Center Tab + Top Right '+' -->
-      <ellipse class="sc-red-pulse" cx="110" cy="239" rx="31" ry="20" fill="rgba(255,59,48,0.16)" stroke="#ff3b30" stroke-width="2.8"/>
+      <!-- Red circle on Library -> Automation row + Top Right '+' -->
+      <rect class="sc-red-pulse" x="13" y="51" width="194" height="50" rx="13" fill="rgba(255,59,48,0.12)" stroke="#ff3b30" stroke-width="2.6"/>
       <circle class="sc-red-pulse" cx="192" cy="39" r="15" fill="rgba(255,59,48,0.16)" stroke="#ff3b30" stroke-width="2.6"/>
-      <path d="M135 224 Q188 188 192 60" fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#scArr1)"/>
-      ${badge(76, 224, '1')}
+      <path d="M180 54 L188 49" fill="none" stroke="#ff3b30" stroke-width="2" marker-end="url(#scArr1)"/>
+      ${badge(20, 53, '1')}
     </svg>`;
   }
 
@@ -1464,50 +1514,52 @@ function shortcutSvg(step, mode, en){
           <path d="M0,0 L7,3.5 L0,7 Z" fill="#ff3b30"/>
         </marker>
       </defs>
-      ${frameHead(en?'Add Action':'新增動作', '')}
+      ${frameHead(en?'Add Actions':'新增動作骨架', '')}
 
-      <rect x="16" y="54" width="188" height="26" rx="9" fill="rgba(56,229,176,0.12)" stroke="rgba(56,229,176,0.35)"/>
-      <text x="110" y="70.5" text-anchor="middle" fill="#38e5b0" font-size="10.5" font-weight="700">${en?'+ New Blank Automation':'＋ 點「新增空白自動化」'}</text>
+      <rect x="16" y="53" width="188" height="25" rx="8" fill="rgba(56,229,176,0.12)" stroke="rgba(56,229,176,0.35)"/>
+      <text x="110" y="69" text-anchor="middle" fill="#38e5b0" font-size="10" font-weight="700">${en?'+ New Blank Automation':'＋ 點「新增空白自動化」'}</text>
 
-      <!-- Search Bar -->
-      <rect x="16" y="88" width="188" height="30" rx="10" fill="#252936" stroke="rgba(255,255,255,0.1)"/>
-      <text x="26" y="106.5" fill="#9ca3af" font-size="11">🔍</text>
-      <text x="44" y="106.5" fill="#f5f6f9" font-size="11" font-weight="600">${isSms?(en?'URL Encode → Open URLs':'先加「URL 編碼」→ 再「打開 URL」'):(en?'Open URLs':'打開 URL')}</text>
+      <!-- Step 3A: Yellow Text Pad (prevents RTF to URL error) -->
+      <rect x="16" y="88" width="188" height="54" rx="12" fill="#242938" stroke="rgba(251,191,36,0.5)"/>
+      <rect x="25" y="99" width="24" height="24" rx="7" fill="#f59e0b"/>
+      <text x="37" y="115" text-anchor="middle" fill="#111" font-size="12" font-weight="800">T</text>
+      <text x="57" y="109" fill="#fbbf24" font-size="11.5" font-weight="700">${isSms?(en?'1. URL Encode → Text':'1. 先「URL 編碼」→ 黃色「文字」'):(en?'1. Text (Yellow Pad)':'1. 黃色「文字」墊片')}</text>
+      <text x="57" y="124" fill="#d1d5db" font-size="8.6">${en?'Prevents "RTF to URL" error':'避免 iOS「無法從 RTF 轉 URL」錯誤'}</text>
+      <text x="57" y="136" fill="#9ca3af" font-size="8.2">${en?'Paste URL + variables inside Text':'將網址與變數先貼進此文字框'}</text>
 
-      <text x="18" y="136" fill="#8e95a8" font-size="9.5" font-weight="600">${isSms?(en?'SAFARI · STEP 2':'SAFARI（先編碼再打開）'):'SAFARI'}</text>
+      <!-- Arrow down -->
+      <path d="M110 144 L110 163" fill="none" stroke="#ff3b30" stroke-width="2.2" marker-end="url(#scArr3)"/>
 
-      <!-- Open URLs (Target) -->
-      <rect x="16" y="144" width="188" height="46" rx="12" fill="#242938" stroke="rgba(255,255,255,0.1)"/>
-      <circle cx="38" cy="167" r="12" fill="#0a84ff"/>
-      <polygon points="38,159 42,167 38,175 34,167" fill="#fff"/>
-      <text x="58" y="164" fill="#ffffff" font-size="12" font-weight="700">${en?'Open URLs':'打開 URL'}</text>
-      <text x="58" y="178" fill="#8e95a8" font-size="8.8">${en?'Opens link in Safari / Biji':'自動開啟嗶記並寫入這筆帳'}</text>
+      <!-- Step 3B: Open URLs -->
+      <rect x="16" y="168" width="188" height="48" rx="12" fill="#242938" stroke="rgba(255,255,255,0.14)"/>
+      <circle cx="37" cy="192" r="12" fill="#0a84ff"/>
+      <polygon points="37,184 41,192 37,200 33,192" fill="#fff"/>
+      <text x="57" y="189" fill="#ffffff" font-size="11.5" font-weight="700">${en?'2. Open URLs':'2. 再接「打開 URL」'}</text>
+      <text x="57" y="203" fill="#93c5fd" font-size="8.6">${en?'Set URL input to "Text" above':'URL 欄點選上一步的「文字」'}</text>
 
       <!-- Decoy item so user never taps the wrong one -->
-      <rect x="16" y="198" width="188" height="40" rx="12" fill="#181b24" stroke="rgba(255,255,255,0.05)" opacity="0.65"/>
-      <circle cx="38" cy="218" r="10" fill="#374151"/>
-      <text x="58" y="216" fill="#9ca3af" font-size="10.5">${en?'Get Contents of URL':'取得 URL 內容'}</text>
-      <text x="58" y="229" fill="#6b7280" font-size="8.5">${en?'✕ Not this one':'✕ 不要選這個'}</text>
+      <rect x="16" y="224" width="188" height="34" rx="10" fill="#181b24" stroke="rgba(255,255,255,0.05)" opacity="0.65"/>
+      <text x="26" y="245" fill="#9ca3af" font-size="9.5">${en?'✕ Not "Get Contents of URL"':'✕ 不要選「取得 URL 內容」'}</text>
 
-      <!-- Red highlight -->
-      <rect class="sc-red-pulse" x="13" y="141" width="194" height="52" rx="13" fill="rgba(255,59,48,0.13)" stroke="#ff3b30" stroke-width="2.8"/>
-      <path d="M110 120 L110 137" fill="none" stroke="#ff3b30" stroke-width="2.2" marker-end="url(#scArr3)"/>
-      ${badge(20, 143, '3')}
+      <!-- Red highlights -->
+      <rect class="sc-red-pulse" x="13" y="85" width="194" height="60" rx="13" fill="none" stroke="#ff3b30" stroke-width="2.4"/>
+      <rect class="sc-red-pulse" x="13" y="165" width="194" height="54" rx="13" fill="none" stroke="#ff3b30" stroke-width="2.4"/>
+      ${badge(20, 88, '3')}
     </svg>`;
   }
 
-  // Step 4: Paste URL + Tap blue variable chips above keyboard -> Done
+  // Step 4: Paste URL into yellow Text pad + Tap blue variable chips (商家 & 數量) -> Open URLs -> Done
   return `<svg viewBox="0 0 220 272" aria-hidden="true">
     <defs>
       <marker id="scArr4" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
         <path d="M0,0 L7,3.5 L0,7 Z" fill="#ff3b30"/>
       </marker>
     </defs>
-    ${frameHead(en?'Open URLs':'打開 URL', en?'Done':'完成', '#0a84ff')}
+    ${frameHead(en?'Text → Open URLs':'文字 → 打開 URL', en?'Done':'完成', '#0a84ff')}
 
-    <!-- URL Input Box -->
-    <rect x="16" y="53" width="188" height="82" rx="12" fill="#1c202b" stroke="rgba(56,229,176,0.4)"/>
-    <text x="24" y="69" fill="#9ca3af" font-size="9.5" font-weight="600">${isSms?(en?'2. Open URL (paste link):':'2. 打開 URL（貼上複製的網址）：'):(en?'URL (paste copied link):':'URL（貼上剛複製的網址）：')}</text>
+    <!-- Yellow Text Pad Box -->
+    <rect x="16" y="53" width="188" height="82" rx="12" fill="#1c202b" stroke="rgba(251,191,36,0.55)"/>
+    <text x="24" y="69" fill="#fbbf24" font-size="9.5" font-weight="700">${isSms?(en?'Yellow "Text" Pad (URL + var):':'黃色「文字」墊片（貼網址）：'):(en?'Yellow "Text" Pad (paste URL):':'黃色「文字」墊片（貼網址）：')}</text>
     ${isSms ? `
       <text x="24" y="88" fill="#38e5b0" font-size="10" font-family="monospace">.../biji-demo/?sms=</text>
       <rect x="24" y="96" width="94" height="20" rx="6" fill="#0a84ff"/>
@@ -1519,11 +1571,11 @@ function shortcutSvg(step, mode, en){
       <text x="114" y="104.5" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">${en?'Merchant':'商家'}</text>
       <text x="24" y="124" fill="#e5e7eb" font-size="9.8" font-family="monospace">&amp;amount=</text>
       <rect x="82" y="112" width="44" height="17" rx="5.5" fill="#0a84ff"/>
-      <text x="104" y="123.5" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">${en?'Amount':'金額'}</text>
+      <text x="104" y="123.5" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">${en?'Amount':'數量'}</text>
     `}
 
     <!-- Keyboard Variable Bar -->
-    <text x="18" y="152" fill="#9ca3af" font-size="9" font-weight="600">${en?'TAP BLUE VARIABLES ABOVE KEYBOARD':'點鍵盤上方的藍色變數膠囊替換'}</text>
+    <text x="18" y="152" fill="#9ca3af" font-size="8.8" font-weight="600">${en?'TAP BLUE VARIABLES ABOVE KEYBOARD':'點鍵盤上方藍色變數（Amount = 數量）'}</text>
     <rect x="14" y="158" width="192" height="36" rx="10" fill="#252936" stroke="rgba(255,255,255,0.1)"/>
     ${isSms ? `
       <rect x="22" y="165" width="96" height="22" rx="7" fill="#0a84ff"/>
@@ -1534,17 +1586,15 @@ function shortcutSvg(step, mode, en){
       <rect x="22" y="165" width="56" height="22" rx="7" fill="#0a84ff"/>
       <text x="50" y="179.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">${en?'Merchant':'商家'}</text>
       <rect x="84" y="165" width="56" height="22" rx="7" fill="#0a84ff"/>
-      <text x="112" y="179.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">${en?'Amount':'金額'}</text>
+      <text x="112" y="179.5" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">${en?'Amount':'數量'}</text>
       <rect x="146" y="165" width="50" height="22" rx="7" fill="#374151"/>
       <text x="171" y="179.5" text-anchor="middle" fill="#d1d5db" font-size="10">${en?'Card':'卡片'}</text>
     `}
 
-    <!-- Simulated Keyboard -->
-    <rect x="14" y="200" width="192" height="58" rx="10" fill="#181b23"/>
-    <g fill="#2b303d">
-      <rect x="20" y="207" width="20" height="18" rx="4"/><rect x="44" y="207" width="20" height="18" rx="4"/><rect x="68" y="207" width="20" height="18" rx="4"/><rect x="92" y="207" width="20" height="18" rx="4"/><rect x="116" y="207" width="20" height="18" rx="4"/><rect x="140" y="207" width="20" height="18" rx="4"/><rect x="164" y="207" width="34" height="18" rx="4"/>
-      <rect x="28" y="231" width="24" height="18" rx="4"/><rect x="56" y="231" width="96" height="18" rx="4"/><rect x="156" y="231" width="42" height="18" rx="4"/>
-    </g>
+    <!-- Open URLs linked to Text -->
+    <rect x="14" y="202" width="192" height="52" rx="11" fill="#181b23" stroke="rgba(10,132,255,0.35)"/>
+    <text x="24" y="220" fill="#60a5fa" font-size="9.5" font-weight="700">${en?'Then: Open URLs':'下方接：打開 URL'}</text>
+    <text x="24" y="236" fill="#d1d5db" font-size="9">${en?'URL = [Text] from step above':'URL 欄位選上一步的「文字」變數'}</text>
 
     <!-- Red highlights -->
     <rect class="sc-red-pulse" x="14" y="51" width="192" height="86" rx="12" fill="none" stroke="#ff3b30" stroke-width="2.4"/>
@@ -1562,16 +1612,15 @@ function renderAuto(){
   const mode = S.scMode === 'b' ? 'b' : 'a';
   const step = Math.min(4, Math.max(1, Number(S.scStep)||1));
   const activeUrl = urls[mode];
-  const hasIcloudUrl = typeof SHORTCUT_ICLOUD_URL === 'string' && SHORTCUT_ICLOUD_URL.trim().length > 0;
 
   const frames = [
     {
       n:1,
-      tag: en ? 'Shortcuts Tab' : '捷徑底部導覽',
-      pill: en ? '1 Auto' : '1 自動化',
+      tag: en ? 'Library → Automation' : '資料庫 → 自動化',
+      pill: en ? '1 Library' : '1 資料庫',
       desc: en
-        ? 'Tap <b>"Automation"</b> at the bottom center, then tap <b>"+"</b> at top right.'
-        : '點底部正中間「<b>自動化</b>」，再點右上角「<b>＋</b>」'
+        ? 'Open Shortcuts → go to <b>"Library" → "Automation"</b> (not bottom tab bar), then tap <b>"+"</b> at top right.'
+        : '打開捷徑 App → 進入「<b>資料庫 → 自動化</b>」（不是底部導覽列），再點右上角「<b>＋</b>」'
     },
     {
       n:2,
@@ -1583,19 +1632,19 @@ function renderAuto(){
     },
     {
       n:3,
-      tag: en ? 'Add Open URLs' : '搜尋打開 URL',
-      pill: en ? '3 Action' : '3 打開URL',
+      tag: en ? 'Text Pad → Open URLs' : '文字墊片 → 打開 URL',
+      pill: en ? '3 Actions' : '3 墊片+URL',
       desc: mode==='a'
-        ? (en ? 'Tap <b>"New Blank Automation"</b> → search &amp; pick <b>"Open URLs"</b>.' : '點「<b>新增空白自動化</b>」→ 搜尋並點選「<b>打開 URL</b>」')
-        : (en ? 'Add <b>"URL Encode"</b> on Message first, then search &amp; pick <b>"Open URLs"</b>.' : '先加「<b>URL 編碼</b>」編碼訊息，再搜尋並點選「<b>打開 URL</b>」')
+        ? (en ? 'Tap <b>"New Blank Automation"</b> → add yellow <b>"Text"</b> pad first (avoids iOS "Cannot convert RTF to URL" error) → then add <b>"Open URLs"</b>.' : '點「<b>新增空白自動化</b>」→ 先加黃色「<b>文字</b>」墊片（避免 iOS「無法從 RTF 轉 URL」錯誤）→ 再接「<b>打開 URL</b>」')
+        : (en ? 'Add <b>"URL Encode"</b> on Message → add yellow <b>"Text"</b> pad (avoids RTF-to-URL error) → then add <b>"Open URLs"</b>.' : '先加「<b>URL 編碼</b>」編碼訊息 → 加黃色「<b>文字</b>」墊片（防 RTF 轉 URL 錯誤）→ 再接「<b>打開 URL</b>」')
     },
     {
       n:4,
-      tag: en ? 'Variables & Done' : '貼網址換藍色變數',
+      tag: en ? 'Variables & Done' : '貼進文字＋商家/數量',
       pill: en ? '4 Done!' : '4 填變數',
       desc: mode==='a'
-        ? (en ? 'Paste the copied URL, replace <b>[Merchant]</b> &amp; <b>[Amount]</b> with the <span class="sc-hl-blue">blue keyboard variables</span> → tap <b>"Done"</b>!' : '貼上剛複製的網址，把【商家】換點鍵盤上的<span class="sc-hl-blue">「商家」</span>、把【金額】換點<span class="sc-hl-blue">「金額」</span>→ 按「<b>完成</b>」就永久全自動！')
-        : (en ? 'Paste the copied URL, replace <b>[Message]</b> with <span class="sc-hl-blue">URL Encoded Text</span> → tap <b>"Done"</b>!' : '貼上剛複製的網址，把【訊息內容】換點上一步的<span class="sc-hl-blue">「已編碼的 URL」</span>→ 按「<b>完成</b>」就永久全自動！')
+        ? (en ? 'Paste URL into yellow <b>"Text"</b> pad, replace <b>[Merchant]</b> &amp; <b>[Amount]</b> with <span class="sc-hl-blue">blue keyboard variables</span>, link <b>"Open URLs"</b> to <b>"Text"</b> → tap <b>"Done"</b>!' : '把網址貼進黃色「<b>文字</b>」墊片，將【商家】換點<span class="sc-hl-blue">「商家」</span>、【數量】換點<span class="sc-hl-blue">「數量」</span>（iOS 繁中將 Amount 翻譯為「數量」），下面「打開 URL」選此「文字」→ 按「<b>完成</b>」！')
+        : (en ? 'Paste URL into yellow <b>"Text"</b> pad, replace <b>[Message]</b> with <span class="sc-hl-blue">URL Encoded Text</span>, link <b>"Open URLs"</b> to <b>"Text"</b> → tap <b>"Done"</b>!' : '把網址貼進黃色「<b>文字</b>」墊片，將【訊息內容】換點上一步的<span class="sc-hl-blue">「已編碼的 URL」</span>，下面「打開 URL」選此「文字」→ 按「<b>完成</b>」！')
     }
   ];
 
@@ -1604,42 +1653,49 @@ function renderAuto(){
 
     <div class="card sc-guide-card" id="scGuideSection">
       <div class="sc-guide-head">
-        <span class="sc-guide-badge">📲 ${en?'30s Visual Guide':'看圖照紅圈點 · 30 秒開通'}</span>
-        <span class="sc-guide-swipe-hint">${en?'Swipe 1 → 4':'左右滑看 1 → 4'}</span>
+        <span class="sc-guide-badge">⚡ ${en?'5-Sec Setup · Official Apple-Signed Shortcut':'5 秒一鍵安裝 · 官方 iCloud 捷徑'}</span>
       </div>
-      <h2>${en?'Follow the Red Circles — 4 Taps to Auto-Log':'照著紅圈點 4 下，從此免手動記帳'}</h2>
-      <p class="sc-guide-sub">${en?'No bank login required. Works with iPhone built-in Shortcuts app.':'免註冊、免綁網銀，用 iPhone 內建「捷徑」照紅圈點完就永久全自動。'}</p>
+      <h2>${en?'Auto-Log Every Apple Pay Tap in 5 Seconds':'5 秒裝好，刷 Apple Pay 從此自動記帳'}</h2>
+      <p class="sc-guide-sub">${en?'No URL copying, no sign-up, no bank login—100% local on your iPhone.':'免複製網址、免註冊、免綁網銀，裝好後感應付款就自動記帳。'}</p>
 
-      <div class="seg" style="margin-bottom:10px">
-        <button data-scmode="a" class="${mode==='a'?'on':''}">${en?'💳 Apple Pay (Tap)':'💳 交易（Apple Pay）'}</button>
-        <button data-scmode="b" class="${mode==='b'?'on':''}">${en?'📩 Bank SMS':'📩 訊息（銀行簡訊）'}</button>
-      </div>
+      ${icloudHeroHtml(en)}
 
-      ${hasIcloudUrl ? `<a class="cta sc-icloud-btn" href="${esc(SHORTCUT_ICLOUD_URL.trim())}" target="_blank" rel="noopener">⚡ ${en?'Install Official iCloud Shortcut (1-Tap)':'一鍵安裝官方捷徑（iCloud）'}</a>` : ''}
+      <details class="sc-manual-details" id="scManualDetails" ${S.scManualOpen?'open':''}>
+        <summary>
+          <span>${en?'🛠️ Prefer manual setup / Bank SMS version? Tap to expand':'🛠️ 想手動設定／銀行簡訊版？點我展開'}</span>
+          <span class="sc-det-arr">▾</span>
+        </summary>
+        <div class="sc-manual-body">
+          <div class="seg" style="margin-bottom:10px">
+            <button data-scmode="a" class="${mode==='a'?'on':''}">${en?'💳 Apple Pay (Tap)':'💳 交易（Apple Pay）'}</button>
+            <button data-scmode="b" class="${mode==='b'?'on':''}">${en?'📩 Bank SMS':'📩 訊息（銀行簡訊）'}</button>
+          </div>
 
-      <div class="sc-cta-row">
-        <button class="sc-copy-big" data-copy-sc="${mode}">📋 ${en?'1. Copy Dedicated URL':'① 一鍵複製專用網址'}</button>
-        <a class="sc-open-big" href="shortcuts://">↗ ${en?'2. Open Shortcuts App':'② 直接打開 iPhone 捷徑 App'}</a>
-      </div>
+          <div class="sc-cta-row">
+            <button class="sc-copy-big" data-copy-sc="${mode}">📋 ${en?'1. Copy Dedicated URL':'① 一鍵複製專用網址'}</button>
+            <a class="sc-open-big" href="shortcuts://">↗ ${en?'2. Open Shortcuts App':'② 直接打開 iPhone 捷徑 App'}</a>
+          </div>
 
-      <div class="code-box">${esc(activeUrl)}</div>
+          <div class="code-box">${esc(activeUrl)}</div>
 
-      <div class="sc-step-pills">
-        ${frames.map(f=>`<button class="sc-step-pill ${step===f.n?'on':''}" data-scstep="${f.n}">${f.pill}</button>`).join('')}
-      </div>
+          <div class="sc-step-pills">
+            ${frames.map(f=>`<button class="sc-step-pill ${step===f.n?'on':''}" data-scstep="${f.n}">${f.pill}</button>`).join('')}
+          </div>
 
-      <div class="sc-carousel" id="scCarousel">
-        ${frames.map(f=>`
-          <article class="sc-frame-card" data-frame="${f.n}">
-            <div class="sc-frame-top">
-              <span class="sc-frame-num">${en?`STEP ${f.n} / 4`:`圖解 ${f.n} / 4`}</span>
-              <span class="sc-frame-tag">${f.tag}</span>
-            </div>
-            <div class="sc-frame-svg">${shortcutSvg(f.n, mode, en)}</div>
-            <p class="sc-frame-desc">${f.desc}</p>
-          </article>
-        `).join('')}
-      </div>
+          <div class="sc-carousel" id="scCarousel">
+            ${frames.map(f=>`
+              <article class="sc-frame-card" data-frame="${f.n}">
+                <div class="sc-frame-top">
+                  <span class="sc-frame-num">${en?`STEP ${f.n} / 4`:`圖解 ${f.n} / 4`}</span>
+                  <span class="sc-frame-tag">${f.tag}</span>
+                </div>
+                <div class="sc-frame-svg">${shortcutSvg(f.n, mode, en)}</div>
+                <p class="sc-frame-desc">${f.desc}</p>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      </details>
     </div>
 
     <div class="card auto-card hi">
@@ -1663,6 +1719,11 @@ function renderAuto(){
       </div>
       <div class="meta"><span>${en?`Learned <b>${learnedCount}</b> custom rules`:`目前已記住 <b>${learnedCount}</b> 家專屬規則`}</span>${learnedCount?`<button class="act" data-clear-rules>${en?'Reset':'清除記憶'}</button>`:''}</div>
     </div>`;
+
+  const det = $('#scManualDetails');
+  if(det){
+    det.addEventListener('toggle', () => { S.scManualOpen = det.open; });
+  }
 
   const car = $('#scCarousel');
   if(car){
@@ -2161,7 +2222,7 @@ function exportCSV(){
 
 /* ── 事件綁定 ── */
 document.addEventListener('click', e=>{
-  const t = e.target.closest('[data-tab],[data-go],[data-go-guide],[data-scmode],[data-scstep],[data-mshift],[data-hfilter],[data-open],[data-edit],[data-repay],[data-clear-demo],[data-load-demo],[data-try-sim],[data-edit-assets],[data-open-onboard],[data-chart],[data-ctype],[data-cat],[data-day],[data-clear],[data-cancel],[data-copy-sc],[data-test-sc],[data-clear-rules],[data-isrc],[data-export],[data-wipe],[data-theme],[data-bill],[data-feedback],[data-toggle-lang]');
+  const t = e.target.closest('[data-tab],[data-go],[data-go-guide],[data-scmode],[data-scstep],[data-mshift],[data-hfilter],[data-open],[data-edit],[data-repay],[data-clear-demo],[data-load-demo],[data-try-sim],[data-edit-assets],[data-open-onboard],[data-chart],[data-ctype],[data-cat],[data-day],[data-clear],[data-cancel],[data-copy-sc],[data-test-sc],[data-clear-rules],[data-isrc],[data-export],[data-wipe],button[data-theme],[data-bill],[data-feedback],[data-toggle-lang]');
   if(!t) return;
   const d = t.dataset;
   const en = S.lang==='en';
