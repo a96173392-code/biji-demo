@@ -84,6 +84,9 @@ body.rec .pitch{display:none}
 .screen[data-theme="light"] .batt{border-color:rgba(15,23,42,.45)}
 .screen[data-theme="light"] .batt::after{background:#0f172a}
 .screen[data-theme="light"] .sheet{background:rgba(255,255,255,.98);color:#0f172a}
+.screen[data-theme="light"] .code-box{background:#f1f5f9;color:#047857}
+.screen[data-theme="light"] .step-list li{background:#f8fafc}
+.screen[data-theme="light"] .toast{background:rgba(15,23,42,.94);color:#fff}
 
 .screen[data-theme="cyber"]{--mint:#818cf8;--mint-soft:rgba(129,140,248,.16);--mint-ink:#0b0c18;background:#090814}
 .screen[data-theme="cyber"]::before{background:radial-gradient(380px 300px at 10% 0%,rgba(129,140,248,.2),transparent 72%),radial-gradient(360px 300px at 90% 30%,rgba(244,114,182,.14),transparent 72%)}
@@ -268,7 +271,17 @@ body.rec .pitch{display:none}
 .auto-card p{margin:0;font-size:12.5px;color:var(--mute);line-height:1.6}
 .auto-card .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--stroke);font-size:12px;color:var(--mute)}
 .auto-card .act{font-size:12.5px;font-weight:600;color:var(--mint);padding:7px 12px;border-radius:10px;background:var(--mint-soft);flex:none}
-.code-box{padding:11px 13px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--stroke);font-size:11.5px;color:var(--mint);word-break:break-all;margin-top:10px;font-family:ui-monospace,Consolas,monospace}
+.auto-card .act.solid{background:linear-gradient(135deg,#4ef0be,#22c997);color:var(--mint-ink);font-weight:700}
+.auto-card.hi{border-color:rgba(56,229,176,.32);background:linear-gradient(155deg,rgba(56,229,176,.11),rgba(56,189,248,.04) 55%,rgba(255,255,255,.025))}
+.plan-badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:var(--mint-soft);color:var(--mint);margin-bottom:6px}
+.plan-badge.blue{background:rgba(56,189,248,.16);color:#38bdf8}
+.step-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.step-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--stroke);font-size:12.5px;color:var(--ink-2);line-height:1.55}
+.step-n{width:20px;height:20px;border-radius:99px;flex:none;display:grid;place-items:center;background:var(--mint-soft);color:var(--mint);font-size:11px;font-weight:700;margin-top:1px}
+.step-list.blue .step-n{background:rgba(56,189,248,.16);color:#38bdf8}
+.step-list b{color:var(--ink)}
+.code-box{padding:11px 13px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--stroke);font-size:11.5px;color:var(--mint);word-break:break-all;margin-top:10px;font-family:ui-monospace,Consolas,monospace;user-select:all}
+.auto-tip{margin-top:8px;font-size:11.5px;color:var(--mute);line-height:1.55}
 
 /* 舊帳與 Pro */
 .srcs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -337,10 +350,11 @@ textarea.note-in{min-height:96px;resize:vertical;line-height:1.6}
 
 .toast{
   position:absolute;left:50%;bottom:106px;transform:translate(-50%,16px);z-index:70;
-  padding:10px 16px;border-radius:14px;background:rgba(28,31,40,.95);backdrop-filter:blur(20px);
-  font-size:13px;white-space:nowrap;opacity:0;transition:opacity .25s var(--ease),transform .25s var(--ease);
-  pointer-events:none;border:1px solid var(--stroke-hi);
+  max-width:calc(100% - 32px);padding:10px 16px;border-radius:14px;background:rgba(28,31,40,.96);backdrop-filter:blur(20px);
+  font-size:13px;font-weight:500;line-height:1.45;text-align:center;opacity:0;transition:opacity .25s var(--ease),transform .25s var(--ease);
+  pointer-events:none;border:1px solid var(--stroke-hi);box-shadow:0 10px 28px rgba(0,0,0,.45);
 }
+.toast.ok{border-color:rgba(56,229,176,.55);box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 0 1px rgba(56,229,176,.22)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:520px){
@@ -452,12 +466,14 @@ const INC_CATS = {
 };
 const ALL_CATS = {...EXP_CATS, ...INC_CATS};
 const SRC = {
-  shortcut:{label:'Apple Pay 捷徑',auto:true},
-  paste:{label:'貼上通知解析',auto:true},
-  invoice:{label:'電子發票',auto:true},
-  manual:{label:'手動記帳',auto:false},
-  import:{label:'舊帳匯入',auto:false}
+  shortcut:{label:'Apple Pay 捷徑',enLabel:'Apple Pay Shortcut',auto:true},
+  sms:{label:'簡訊捷徑自動入帳',enLabel:'SMS Shortcut',auto:true},
+  paste:{label:'貼上通知解析',enLabel:'Alert Parser',auto:true},
+  invoice:{label:'電子發票',enLabel:'E-Invoice',auto:true},
+  manual:{label:'手動記帳',enLabel:'Manual',auto:false},
+  import:{label:'舊帳匯入',enLabel:'Imported',auto:false}
 };
+const srcLabel = (k) => { const s = SRC[k] || SRC.manual; return S?.lang==='en' ? (s.enLabel||s.label) : s.label; };
 
 /* ── 三層分類引擎：1.個人記住的規則 > 2.母公司與高準度字典 > 3.低信心標記待確認 ── */
 let USER_RULES = {};
@@ -491,25 +507,33 @@ function classify(text, type='expense'){
   return {cat: type==='income'?'inc_other':'other', low:true, learned:false};
 }
 
-/* ── 貼上銀行／LINE／刷卡通知文字智慧拆解器（真可用！） ── */
+/* ── 貼上銀行／LINE／刷卡通知文字智慧拆解器（中英雙語皆可用） ── */
 function parseNotifText(raw){
   const lines = String(raw||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
   const full = lines.join(' ');
-  const isInc = /入帳|存入|轉入|薪資|退款|分潤結算|匯入|收到/.test(full) && !/刷卡|消費|付款|扣款/.test(full);
+  const isInc = (/入帳|存入|轉入|薪資|退款|分潤結算|匯入|收到|deposit(?:ed)?|received|payout|refund|salary|credited/i.test(full))
+             && !/刷卡|消費|付款|扣款|spent|charged|purchase|paid|payment|debited/i.test(full);
   const type = isInc ? 'income' : 'expense';
-  // 找金額：優先抓 NT$ / $ / TWD / 元
+  // 找金額：優先抓 NT$ / $ / TWD / USD / 元
   let amt = 0;
-  const m1 = full.match(/(?:NT\$|NTD|TWD|\$|新台幣|台幣)\s*([0-9,]+(?:\.[0-9]+)?)/i)
+  const m1 = full.match(/(?:NT\$|NTD|TWD|US\$|USD|\$|新台幣|台幣)\s*([0-9,]+(?:\.[0-9]+)?)/i)
           || full.match(/([0-9,]+(?:\.[0-9]+)?)\s*元/)
-          || full.match(/(?:金額|消費|付款|入帳|存入|轉入)\D{0,6}([0-9,]+(?:\.[0-9]+)?)/);
+          || full.match(/(?:金額|消費|付款|入帳|存入|轉入|spent|paid|charged|amount|total)\D{0,8}([0-9,]+(?:\.[0-9]+)?)/i);
   if(m1) amt = Math.round(parseFloat(m1[1].replace(/,/g,'')));
-  // 找商家：抓「於『...』」「於 ... 消費」「「...」」或摘要
+  // 找商家：先移除日期時間以免誤抓，再抓引號、於/在...消費、摘要、或英文 at/to/from
+  const noDate = full.replace(/\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?/g,' ').replace(/\d{1,2}:\d{2}(?::\d{2})?/g,' ');
   let merchant = '';
-  const sm = full.match(/[「『"]([^」』"]{2,30})[」』"]/)
-          || full.match(/於\s*([^\s,，。]{2,26}?)(?:\s*(?:消費|刷卡|付款|交易|NT|\$|\d))/)
-          || full.match(/(?:摘要|備註|商家|特店)[：:]\s*([^\n,，。]{2,26})/);
+  const sm = noDate.match(/[「『"]([^」』"]{2,34})[」』"]/)
+          || noDate.match(/(?:摘要|備註|商家|特店|merchant)[：:]\s*([^\n,，。]{2,30})/i)
+          || noDate.match(/(?:於|在)\s*([^於在\s,，。]{2,28}?)(?:\s*(?:刷卡|消費|付款|交易|NT|NTD|TWD|\$|\d))/i)
+          || noDate.match(/\b(?:at|to|from)\s+([A-Za-z0-9][A-Za-z0-9\s&'*\-.]{1,28}?)(?=\s+(?:on|for|at|with|NT|USD|TWD|\$|\d)|[.,!]|$)/i);
   if(sm) merchant = sm[1].trim();
-  else merchant = full.replace(/(?:NT\$|TWD|\$)?[0-9,]+(?:\.[0-9]+)?\s*元?/gi,'').replace(/您的信用卡|卡號|末四碼\d+|消費通知|刷卡通知|已付款|於|消費/g,'').trim().slice(0,22) || (isInc?'銀行入帳':'刷卡消費');
+  else {
+    const cleaned = noDate.replace(/(?:NT\$|NTD|TWD|US\$|USD|\$)?[0-9,]+(?:\.[0-9]+)?\s*元?/gi,'')
+      .replace(/您的信用卡|卡號|末四碼\d+|消費通知|刷卡通知|已付款|於|在|消費|刷卡|card ending \d+|spent|charged|payment|alert/gi,'')
+      .replace(/\s+/g,' ').trim().slice(0,24);
+    merchant = cleaned || (isInc ? (S?.lang==='en'?'Bank Deposit':'銀行入帳') : (S?.lang==='en'?'Card Purchase':'刷卡消費'));
+  }
   const cls = classify(merchant + ' ' + full, type);
   return {merchant, amount:amt, type, cat:cls.cat, low:cls.low};
 }
@@ -638,36 +662,112 @@ function saveState(){
   } catch {}
 }
 
-/* ── 檢查 URL 參數：支援 ?raw=商家|金額（iOS 捷徑單次編碼最穩！）與 ?merchant=...&amount=... ── */
-function ingestFromUrl(){
-  const u = new URLSearchParams(location.search);
-  let merch = u.get('merchant') || u.get('name') || u.get('note') || '';
-  let amtStr = u.get('amount') || u.get('amt') || '';
+/* ── URL 捷徑與簡訊自動入帳引擎：支援 ?add=1&merchant=...&amount=...、?sms=... 與 ?raw=... ── */
+function safeDecode(s){
+  if(!s) return '';
+  try { return /%[0-9A-Fa-f]{2}/.test(s) ? decodeURIComponent(s) : s; } catch { return s; }
+}
+function parseAmount(str){
+  if(str===null || str===undefined) return 0;
+  const m = String(str).replace(/,/g,'').match(/\d+(?:\.\d+)?/);
+  return m ? Math.round(parseFloat(m[0])) : 0;
+}
+function resolveCat(rawCat, type){
+  if(!rawCat) return null;
+  const q = String(rawCat).trim().toLowerCase();
+  const pool = type==='income' ? INC_CATS : EXP_CATS;
+  for(const k of Object.keys(pool)){
+    if(k.toLowerCase()===q || pool[k].name.toLowerCase()===q || (CAT_EN[k]||'').toLowerCase()===q) return k;
+  }
+  return null;
+}
+function ingestFromUrl(paramsOverride=null, fromTest=false){
+  const u = paramsOverride || new URLSearchParams(location.search);
+  const smsRaw = u.get('sms');
   const raw = u.get('raw');
-  if(raw){
-    const decoded = decodeURIComponent(raw);
+  const noteParam = safeDecode(u.get('note') || '').trim();
+  let merch = safeDecode(u.get('merchant') || u.get('name') || '').trim();
+  let amtStr = u.get('amount') || u.get('amt') || '';
+  let inferredType = null;
+  let inferredCat = null;
+  let inferredLow = false;
+  let source = 'shortcut';
+
+  if(smsRaw){
+    const parsed = parseNotifText(safeDecode(smsRaw));
+    if(!merch) merch = parsed.merchant;
+    if(!amtStr && parsed.amount > 0) amtStr = String(parsed.amount);
+    inferredType = parsed.type;
+    inferredCat = parsed.cat;
+    inferredLow = parsed.low;
+    source = 'sms';
+  } else if(raw){
+    const decoded = safeDecode(raw);
     if(decoded.includes('|')){
       const parts = decoded.split('|');
-      merch = parts[0].trim();
-      amtStr = parts.slice(1).join(' ').trim();
+      if(!merch) merch = parts[0].trim();
+      if(!amtStr) amtStr = parts.slice(1).join(' ').trim();
     } else {
       const parsed = parseNotifText(decoded);
-      merch = parsed.merchant;
-      amtStr = String(parsed.amount || '');
+      if(!merch) merch = parsed.merchant;
+      if(!amtStr && parsed.amount > 0) amtStr = String(parsed.amount);
+      inferredType = parsed.type;
+      inferredCat = parsed.cat;
+      inferredLow = parsed.low;
+      source = 'sms';
     }
   }
-  if(amtStr){
-    const amount = Math.round(parseFloat(String(amtStr).replace(/[^\d.]/g,'')));
-    if(amount > 0){
-      const type = u.get('type')==='income' ? 'income' : 'expense';
-      const merchant = (merch||'Apple Pay 消費').trim();
-      const cls = classify(merchant, type);
-      const item = {id:Date.now()+Math.random(), date:new Date().toISOString(), merchant, amount, type, cat:cls.cat, source:'shortcut', low:cls.low};
-      S.tx.push(item); S.isDemoData = false; S.newId = item.id; S.viewYM = ym(new Date()); saveState();
-      history.replaceState({}, '', location.pathname);
-      setTimeout(()=>toast(`Apple Pay 自動入帳：${merchant} −NT$${fmt(amount)}`), 350);
-    }
+
+  if(!merch && noteParam) merch = noteParam;
+  const amount = parseAmount(amtStr);
+  if(!(amount > 0)) return false;
+
+  const qType = u.get('type');
+  const type = (qType==='income' || qType==='expense') ? qType : (inferredType || 'expense');
+  const fallbackName = S.lang==='en' ? (type==='income'?'Shortcut Income':'Apple Pay Purchase') : (type==='income'?'捷徑入帳':'Apple Pay 消費');
+  const merchant = (merch || fallbackName).trim();
+  const explicitCat = resolveCat(safeDecode(u.get('cat') || ''), type);
+  const cls = explicitCat
+    ? {cat:explicitCat, low:false}
+    : (inferredCat && type===inferredType ? {cat:inferredCat, low:inferredLow} : classify((merchant + ' ' + noteParam).trim(), type));
+
+  const item = {
+    id: Date.now() + Math.random(),
+    date: new Date().toISOString(),
+    merchant,
+    amount,
+    type,
+    cat: cls.cat,
+    source,
+    low: cls.low
+  };
+  if(noteParam && noteParam !== merchant) item.note = noteParam;
+
+  S.tx.push(item);
+  S.isDemoData = false;
+  S.newId = item.id;
+  S.viewYM = ym(new Date());
+  S.tab = 'home';
+  S.homeFilter = 'all';
+  S.fcat = null;
+  S.fday = null;
+  saveState();
+  closeSheet();
+
+  if(!fromTest){
+    const cleanParams = new URLSearchParams(location.search);
+    ['add','merchant','name','amount','amt','type','cat','note','sms','raw'].forEach(k => cleanParams.delete(k));
+    const qs = cleanParams.toString();
+    const cleanUrl = location.pathname + (qs ? '?' + qs : '') + (location.hash || '');
+    try { history.replaceState(null, '', cleanUrl); } catch {}
   }
+
+  const sign = type==='income' ? '+' : '';
+  const msg = S.lang==='en'
+    ? `✓ Shortcut logged: ${merchant} ${sign}$${fmt(amount)} (${catName(cls.cat)})`
+    : `✓ 捷徑已自動記帳：${merchant} ${sign}NT$${fmt(amount)}（${catName(cls.cat)}）`;
+  setTimeout(()=>toast(msg, {ok:true, ms:3600}), fromTest ? 80 : 280);
+  return true;
 }
 
 const getTxDate = t => new Date(t.date);
@@ -682,7 +782,60 @@ function byCat(list, type='expense'){
 function ymLabel(val){ const y=Math.floor(val/12), m=(val%12)+1; return T('monthFmt')(y,m); }
 
 const view = $('#view');
+const LIVE_BASE = () => location.protocol.startsWith('http')
+  ? (location.origin + location.pathname.replace(/index\.html$/,''))
+  : 'https://a96173392-code.github.io/biji-demo/';
+const SC_URLS = () => {
+  const b = LIVE_BASE();
+  return S?.lang==='en'
+    ? {
+        a: `${b}?lang=en&add=1&merchant=[Merchant]&amount=[Amount]`,
+        b: `${b}?lang=en&sms=[Message]`
+      }
+    : {
+        a: `${b}?add=1&merchant=【商家】&amount=【金額】`,
+        b: `${b}?sms=【訊息內容】`
+      };
+};
+
+function applyLangChrome(){
+  const en = S.lang==='en';
+  document.documentElement.lang = en ? 'en' : 'zh-Hant-TW';
+  document.title = en ? 'Biji｜Auto Expense & Income Tracker (Beta)' : '嗶記 Biji｜自動收支記帳（內測版）';
+  const fab = $('#fab');
+  if(fab) fab.setAttribute('aria-label', en ? 'Add entry' : '新增收支');
+  const pitch = document.querySelector('.pitch');
+  if(pitch){
+    pitch.innerHTML = en ? `
+      <h1>Biji <span>Beta</span></h1>
+      <p>Not an animation mockup—a real local-first web app you can track a full week with. Supports real iPhone Shortcuts auto-logging, instant bank alert parsing, and CSV export.</p>
+      <ul>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></span>Direct iPhone Apple Pay Shortcut auto-log</li>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3 14.5 9.5 21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3z"/></svg></span>Edit a category once, remembered forever</li>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>Expenses, investing &amp; unlimited income</li>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>Import any CSV &amp; export anytime</li>
+      </ul>
+      <div class="tip-box">
+        <b>Install on iPhone in 10s</b>
+        Open in Safari → tap Share → Add to Home Screen. Runs full-screen like a native app with local storage!
+      </div>` : `
+      <h1>嗶記 <span>Beta 內測版</span></h1>
+      <p>這不是展示動畫，是真的可以拿來記一週真實帳目的 Web App：資料存在你手機本機、支援真實 iPhone 捷徑自動記帳、貼上銀行刷卡通知秒拆帳，還能匯出帶走。</p>
+      <ul>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></span>真 iPhone Apple Pay 捷徑直通記帳</li>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3 14.5 9.5 21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3z"/></svg></span>點帳目改一次分類，終身記住這家店</li>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>支出、投資與不設限收入雙流統計</li>
+        <li><span class="pi"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>匯入任何舊記帳 CSV、隨時一鍵備份</li>
+      </ul>
+      <div class="tip-box">
+        <b>iPhone 內測 10 秒裝進桌面</b>
+        用 Safari 打開本網址 → 點底部「分享」→ 選「加入主畫面」，就會像正式 App 一樣全螢幕運行，資料自動存本機！
+      </div>`;
+  }
+}
+
 function render(){
+  applyLangChrome();
   const tabLabels = {home:T('tHome'), analysis:T('tAna'), auto:T('tAuto'), move:T('tMove'), pro:T('tPro')};
   document.querySelectorAll('.tabs button').forEach(b=>{
     b.classList.toggle('on', b.dataset.tab===S.tab);
@@ -702,7 +855,7 @@ function getReceivables(){
     t.splits.forEach((sp, idx)=>{
       const rem = Math.max(0, (sp.owed||0) - (sp.paid||0));
       if(rem <= 0) return;
-      const p = sp.person || '未命名朋友';
+      const p = sp.person || (S.lang==='en'?'Friend':'未命名朋友');
       if(!map[p]) map[p] = {person:p, total:0, items:[]};
       map[p].total += rem;
       map[p].items.push({txId:t.id, splitIdx:idx, merchant:t.merchant, rem, owed:sp.owed, paid:sp.paid||0});
@@ -719,14 +872,15 @@ function txRow(t){
   const time = `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
   const hasSplit = Array.isArray(t.splits) && t.splits.length > 0;
   const remSplit = hasSplit ? t.splits.reduce((acc,sp)=>acc+Math.max(0,(sp.owed||0)-(sp.paid||0)),0) : 0;
+  const notePart = t.note ? ` · ${esc(t.note)}` : '';
   return `<button class="tx ${t.id===S.newId?'new':''}" data-edit="${t.id}">
     <div class="ci" style="background:color-mix(in srgb, ${c.hex} 14%, transparent);color:${c.hex}">${ico(c.icon)}</div>
     <div class="m">
       <b>${esc(t.merchant)}</b>
       <div class="sub-l">
-        <span class="${t.low?'low-tag':(s.auto?'auto-tag':'')}">${hasSplit?`${T('advPaid')} ${T('cur')}${fmt(t.totalPaid||t.amount)}`:(t.low?(S.lang==='en'?'Tap to categorize':'點此確認分類'):s.label)}</span>
+        <span class="${t.low?'low-tag':(s.auto?'auto-tag':'')}">${hasSplit?`${T('advPaid')} ${T('cur')}${fmt(t.totalPaid||t.amount)}`:(t.low?(S.lang==='en'?'Tap to categorize':'點此確認分類'):srcLabel(t.source))}</span>
         <span style="opacity:.4">·</span>
-        <span>${hasSplit?(remSplit>0?`${T('advRem')} ${T('cur')}${fmt(remSplit)}`:T('advDone')):catName(t.cat)}</span>
+        <span>${hasSplit?(remSplit>0?`${T('advRem')} ${T('cur')}${fmt(remSplit)}`:T('advDone')):catName(t.cat)}${notePart}</span>
       </div>
     </div>
     <div class="a num">
@@ -736,14 +890,16 @@ function txRow(t){
   </button>`;
 }
 
+const EN_WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const EN_MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function txList(list, limit){
-  if(!list.length) return `<div class="empty">這個月份還沒有帳目。<br>點右下角「＋」記第一筆，或點上方「貼上刷卡通知」！</div>`;
+  if(!list.length) return `<div class="empty">${T('empty')}</div>`;
   const todayStr = new Date().toDateString();
   const sorted = [...list].sort((a,b)=>getTxDate(b)-getTxDate(a)).slice(0, limit||999);
   const groups = [];
   sorted.forEach(t=>{
     const d = getTxDate(t);
-    const k = d.toDateString()===todayStr ? '今天' : `${dKey(d)}（${WD[d.getDay()]}）`;
+    const k = d.toDateString()===todayStr ? T('today') : (S.lang==='en' ? `${EN_MO[d.getMonth()]} ${d.getDate()} (${EN_WD[d.getDay()]})` : `${dKey(d)}（${WD[d.getDay()]}）`);
     if(!groups.length || groups[groups.length-1].k!==k) groups.push({k, items:[]});
     groups[groups.length-1].items.push(t);
   });
@@ -825,8 +981,8 @@ function renderAnalysis(){
   const typed = list.filter(t=>t.type===type), bc = byCat(list,type), total = sum(typed);
   const fl = typed.filter(t=>!S.fcat||t.cat===S.fcat);
   const chart = S.chart==='donut' ? donut(bc,total,cats,type) : (S.chart==='bars' ? bars(fl,cats,type) : trend(type,cats));
-  const pills = `<div class="cat-pills"><button class="cpill ${!S.fcat?'on':''}" data-cat="">全部 <em>NT$${fmt(total)}</em></button>` +
-    Object.keys(cats).filter(k=>bc[k]>0).sort((a,b)=>bc[b]-bc[a]).map(k=>`<button class="cpill ${S.fcat===k?'on':''}" data-cat="${k}"><span class="cd" style="background:${cats[k].hex}"></span>${cats[k].name} <em>${total?Math.round(bc[k]/total*100):0}%</em></button>`).join('') + `</div>`;
+  const pills = `<div class="cat-pills"><button class="cpill ${!S.fcat?'on':''}" data-cat="">${T('all')} <em>${T('cur')}${fmt(total)}</em></button>` +
+    Object.keys(cats).filter(k=>bc[k]>0).sort((a,b)=>bc[b]-bc[a]).map(k=>`<button class="cpill ${S.fcat===k?'on':''}" data-cat="${k}"><span class="cd" style="background:${cats[k].hex}"></span>${catName(k)} <em>${total?Math.round(bc[k]/total*100):0}%</em></button>`).join('') + `</div>`;
   const subs = list.filter(t=>t.type==='expense' && /netflix|spotify|試用|中華電信|icloud|youtube|chatgpt|月費|訂閱/i.test(t.merchant));
   let shown = S.chart==='trend' ? S.tx.filter(t=>t.type===type && (!S.fcat||t.cat===S.fcat)) : fl;
   if(S.chart==='bars' && S.fday) shown = shown.filter(t=>getTxDate(t).getDate()===S.fday);
@@ -879,9 +1035,9 @@ function donut(bc,total,cats,type){
   const showV = S.fcat ? bc[S.fcat] : total;
   return `<div class="donut-wrap"><svg width="220" height="220" viewBox="0 0 220 220" style="transform:rotate(-90deg)">
     <circle cx="110" cy="110" r="${R}" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="22"/>${segs}</svg>
-    <div class="donut-center"><div class="t">${S.fcat?cats[S.fcat].name:(type==='income'?'總收入':'總支出')}</div>
-      <div class="v num" style="color:${type==='income'?'var(--income)':'var(--ink)'}">NT$${fmt(showV)}</div>
-      <div class="t">${S.fcat&&total?Math.round(showV/total*100)+'%':'點區塊篩選'}</div></div></div>`;
+    <div class="donut-center"><div class="t">${S.fcat?catName(S.fcat):(type==='income'?T('inc'):T('exp'))}</div>
+      <div class="v num" style="color:${type==='income'?'var(--income)':'var(--ink)'}">${T('cur')}${fmt(showV)}</div>
+      <div class="t">${S.fcat&&total?Math.round(showV/total*100)+'%':(S.lang==='en'?'Tap slice to filter':'點區塊篩選')}</div></div></div>`;
 }
 function bars(list,cats,type){
   const y=Math.floor(S.viewYM/12), m=S.viewYM%12, dim=new Date(y,m+1,0).getDate(), d=new Array(dim+1).fill(0);
@@ -892,11 +1048,13 @@ function bars(list,cats,type){
     const h = Math.max(4, d[i]/max*150);
     html += `<div class="b ${S.fday===i?'sel':''}" data-day="${i}" style="height:4px;background:${col};opacity:${S.fday&&S.fday!==i?.3:1}" data-h="${h}px"></div>`;
   }
-  const tipTxt = S.fday ? `${m+1}/${S.fday} 共 NT$${fmt(d[S.fday])}` : `點擊柱狀看當天明細`;
+  const tipTxt = S.fday
+    ? (S.lang==='en' ? `${m+1}/${S.fday} · ${T('cur')}${fmt(d[S.fday])}` : `${m+1}/${S.fday} 共 NT$${fmt(d[S.fday])}`)
+    : (S.lang==='en' ? 'Tap a bar for daily entries' : '點擊柱狀看當天明細');
   return `<div class="tip">${tipTxt}</div><div class="bars">${html}</div><div class="axis"><span>${m+1}/1</span><span>${m+1}/10</span><span>${m+1}/20</span><span>${m+1}/${dim}</span></div>`;
 }
 function trend(type,cats){
-  const months=[]; for(let i=3;i>=0;i--){ const val=S.viewYM-i; months.push({k:val,lab:`${(val%12)+1} 月`,v:0}); }
+  const months=[]; for(let i=3;i>=0;i--){ const val=S.viewYM-i; months.push({k:val,lab:S.lang==='en'?EN_MO[val%12]:`${(val%12)+1} 月`,v:0}); }
   S.tx.forEach(t=>{ if(t.type!==type) return; if(S.fcat&&t.cat!==S.fcat) return; const m=months.find(x=>x.k===ym(getTxDate(t))); if(m) m.v+=t.amount; });
   const W=330,H=168,pad=24, max=Math.max(...months.map(m=>m.v),1);
   const pts = months.map((m,i)=>[pad+i*(W-2*pad)/3, H-20-(m.v/max)*(H-50)]);
@@ -909,34 +1067,73 @@ function trend(type,cats){
     <path class="tr-area" d="${area}" fill="url(#ga)" style="opacity:0"/>
     <path class="tr-line" d="${line}" fill="none" stroke="${col}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" style="stroke-dashoffset:1"/>
     ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.8" fill="#090b10" stroke="${col}" stroke-width="2.5"/>
-      <text class="val" x="${p[0]}" y="${p[1]-12}" text-anchor="middle">${months[i].v?'$'+fmt(months[i].v):'—'}</text>
+      <text class="val" x="${p[0]}" y="${p[1]-12}" text-anchor="middle">${months[i].v?T('cur')+fmt(months[i].v):'—'}</text>
       <text class="lab" x="${p[0]}" y="${H+8}" text-anchor="middle">${months[i].lab}</text>`).join('')}
   </svg></div>`;
 }
 
 function renderAuto(){
-  const baseUrl = location.origin + location.pathname;
-  const shortcutUrl = `${baseUrl}?merchant=商家名稱&amount=金額`;
+  const urls = SC_URLS();
   const learnedCount = Object.keys(USER_RULES).length;
   const en = S.lang==='en';
   view.innerHTML = `
     <div class="top-bar"><h1 class="brand-title">${T('autoTitle')}</h1></div>
 
-    <div class="card auto-card">
+    <div class="card auto-card hi">
       <div class="top">
-        <div class="ai" style="background:var(--mint-soft);color:var(--mint)">${ico('card')}</div>
-        <div><h3>${en?'Apple Pay Shortcut Auto-Log':'iPhone Apple Pay 真實捷徑自動入帳'}</h3><p>${en?'Connect via iOS Shortcuts → Automation → Transaction → Open URL. Zero bank logins required.':'免上架 App Store，開 iOS「捷徑」→ 自動化 → 交易 → 加入「打開 URL」貼上這行，每次嗶卡自動灌入你的帳本！'}</p></div>
+        <div class="ai" style="background:var(--mint-soft);color:var(--mint)">${ico('spark')}</div>
+        <div>
+          <h3>${en?'Test Shortcut Auto-Log in 1 Tap':'1 秒實測捷徑自動入帳'}</h3>
+          <p>${en?'Simulates opening ?add=1&merchant=STARBUCKS&amount=165—auto-categorizes, saves locally, and jumps straight to your ledger.':'不需先設定手機捷徑，點一下直接模擬帶入 ?add=1&merchant=STARBUCKS&amount=165，立即自動分類、入帳並跳轉首頁！'}</p>
+        </div>
       </div>
-      <div class="code-box">${esc(shortcutUrl)}</div>
-      <div class="meta"><span>${en?'Replace merchant & amount with Shortcut variables':'將商家與金額換成捷徑變數'}</span><button class="act" data-copy-sc>${en?'Copy URL':'複製連結'}</button></div>
+      <div class="meta">
+        <span>${en?'Runs the exact live URL pipeline':'走完整真實網址入帳流程'}</span>
+        <button class="act solid" data-test-sc>${en?'Test Shortcut Auto-Log':'一鍵測試捷徑自動入帳'}</button>
+      </div>
     </div>
 
     <div class="card auto-card">
+      <span class="plan-badge">${en?'Option A · 30s Setup':'方案 A · 推薦 30 秒裝好'}</span>
       <div class="top">
-        <div class="ai" style="background:rgba(56,189,248,.15);color:#38bdf8">${ico('clip')}</div>
-        <div><h3>${en?'Paste Bank / Card Alert Parser':'銀行 / LINE 刷卡通知秒解析'}</h3><p>${en?'Paste any card notification, email, or payout alert to auto-extract merchant, amount, and category.':'複製任何銀行刷卡簡訊、Email 或入帳通知貼進來，自動抓出商家、金額與收支分類。'}</p></div>
+        <div class="ai" style="background:var(--mint-soft);color:var(--mint)">${ico('card')}</div>
+        <div>
+          <h3>${en?'Apple Pay Tap-to-Log Automation':'Apple Pay 刷卡瞬間自動記帳'}</h3>
+          <p>${en?'Zero bank logins. Every time you tap Apple Pay, iOS triggers this URL to log merchant &amp; amount automatically.':'免接銀行網銀密碼，每次 iPhone 感應刷卡瞬間自動寫入帳本。'}</p>
+        </div>
       </div>
-      <div class="meta"><span>${en?'Works with global card alerts':'支援各家銀行通知文字'}</span><button class="act" data-open="paste">${en?'Try Paste':'立即貼上'}</button></div>
+      <ol class="step-list">
+        <li><span class="step-n">1</span><span>${en?'Open iPhone <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → choose <b>Transaction</b> (Run Immediately).':'打開 iPhone「<b>捷徑</b>」→ 底部「<b>自動化</b>」→ 右上角「<b>＋</b>」選「<b>交易</b>」（設為「立即執行」）。'}</span></li>
+        <li><span class="step-n">2</span><span>${en?'Add action <b>Open URLs</b> (Safari).':'新增動作「<b>打開 URL</b>」。'}</span></li>
+        <li><span class="step-n">3</span><span>${en?'Paste the template below and replace <b>[Merchant]</b> &amp; <b>[Amount]</b> with Shortcut variables:':'貼上下方網址，並把 <b>【商家】</b> 與 <b>【金額】</b> 替換成下方跳出的捷徑變數「<b>商家</b>」「<b>金額</b>」：'}</span></li>
+      </ol>
+      <div class="code-box">${esc(urls.a)}</div>
+      <div class="meta">
+        <span>${en?'Optional: &amp;type=income &amp;cat=food &amp;note=...':'可選參數：&amp;type=income、&amp;cat=...、&amp;note=...'}</span>
+        <button class="act" data-copy-sc="a">${en?'Copy Template A':'複製方案 A 網址'}</button>
+      </div>
+    </div>
+
+    <div class="card auto-card">
+      <span class="plan-badge blue">${en?'Option B · Bank SMS':'方案 B · 銀行簡訊自動解析'}</span>
+      <div class="top">
+        <div class="ai" style="background:rgba(56,189,248,.15);color:#38bdf8">${ico('mail')}</div>
+        <div>
+          <h3>${en?'Bank SMS / Card Alert Auto-Log':'銀行簡訊自動記帳'}</h3>
+          <p>${en?'Automatically parses merchant, amount, income/expense, and category from incoming SMS alerts.':'收到刷卡或入帳簡訊時自動拆解商家、金額、收支類型與分類。'}</p>
+        </div>
+      </div>
+      <ol class="step-list blue">
+        <li><span class="step-n">1</span><span>${en?'iPhone <b>Shortcuts</b> → <b>Automation</b> → <b>+</b> → <b>Message</b> (filter by keyword like "spent" or "card").':'iPhone「<b>捷徑</b>」→「<b>自動化</b>」→「<b>＋</b>」選「<b>訊息</b>」（條件包含「消費」或「刷卡」）。'}</span></li>
+        <li><span class="step-n">2</span><span>${en?'Add action <b>URL Encode</b> on Shortcut Input <b>Message</b> first so line breaks &amp; $ signs never break the link.':'先加動作「<b>URL 編碼</b>」編碼「<b>訊息內容</b>」（先編碼接打開 URL 最穩，不怕換行或 $ 符號截斷）。'}</span></li>
+        <li><span class="step-n">3</span><span>${en?'Add <b>Open URLs</b> with the template below and insert the <b>URL Encoded Text</b> at <b>[Message]</b>:':'再接「<b>打開 URL</b>」貼上下方網址，把 <b>【訊息內容】</b> 換成上一步的「<b>已編碼的 URL</b>」：'}</span></li>
+      </ol>
+      <div class="code-box">${esc(urls.b)}</div>
+      <div class="auto-tip">${en?'Tip: You can also paste any bank SMS manually anytime.':'提示：也支援在首頁點「貼上刷卡通知」手動貼上任何銀行／LINE 通知秒拆帳。'}</div>
+      <div class="meta">
+        <button class="act" data-open="paste">${en?'Paste Alert Now':'手動貼上通知'}</button>
+        <button class="act" data-copy-sc="b">${en?'Copy Template B':'複製方案 B 網址'}</button>
+      </div>
     </div>
 
     <div class="card auto-card">
@@ -1023,16 +1220,29 @@ function renderPro(){
 function openSheet(html){ const s=$('#sheet'); s.innerHTML=html; s.scrollTop=0; s.classList.add('on'); $('#scrim').classList.add('on'); }
 function closeSheet(){ const s=$('#sheet'); s.classList.remove('on'); s.onclick=null; $('#scrim').classList.remove('on'); }
 $('#scrim').onclick=closeSheet;
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2400); }
+function toast(msg, opts={}){ const t=$('#toast'); t.textContent=msg; t.classList.toggle('ok', !!opts.ok); t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on','ok'), opts.ms||2400); }
+function copyText(text, okMsg, failMsg){
+  const fallback = () => {
+    try {
+      const ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;opacity:0;top:-999px'; document.body.appendChild(ta);
+      ta.select(); const ok=document.execCommand('copy'); ta.remove();
+      toast(ok ? okMsg : failMsg, {ok});
+    } catch { toast(failMsg); }
+  };
+  if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(text).then(()=>toast(okMsg,{ok:true})).catch(fallback); }
+  else fallback();
+}
 
 function openManual(initType='expense', prefill=null){
+  const en = S.lang==='en';
   let mode = prefill?.type || initType;
   let amt = prefill?.amount ? String(prefill.amount) : '';
   let cat = prefill?.cat || (mode==='income'?'inc_freelance':'food');
   let noteVal = prefill?.merchant || '';
   let manual = !!prefill?.cat;
   let isSplit = false;
-  let splits = [{person:'小明', owed:''}];
+  let splits = [{person: en?'Alex':'小明', owed:''}];
 
   const draw = () => {
     const cats = mode==='income' ? INC_CATS : EXP_CATS;
@@ -1042,33 +1252,33 @@ function openManual(initType='expense', prefill=null){
     const myShare = Math.max(0, totalNum - owedSum);
     openSheet(`<div class="grab"></div>
       <div class="seg" style="margin-bottom:14px">
-        <button data-mmode="expense" class="${mode==='expense'?'on':''}">記支出 / 代墊</button>
-        <button data-mmode="income" class="${mode==='income'?'on':''}">記收入</button>
+        <button data-mmode="expense" class="${mode==='expense'?'on':''}">${en?'Expense / Split':'記支出 / 代墊'}</button>
+        <button data-mmode="income" class="${mode==='income'?'on':''}">${en?'Income':'記收入'}</button>
       </div>
-      <div class="amt num ${mode==='income'?'inc':''}"><small>NT$</small><span id="cAmt">${fmt(totalNum)}</span></div>
-      <input class="note-in" id="cNote" value="${esc(noteVal)}" placeholder="${mode==='income'?'輸入任意收入項目（例：接案訂金、分潤、收款）':'輸入商家或活動（例：日本滑雪包棟、KOR、夜市雞排）'}" maxlength="40">
-      <div class="cat-pills">${Object.keys(cats).map(k=>`<button class="cpill ${k===cat?'on':''}" data-ccat="${k}"><span class="cd" style="background:${cats[k].hex}"></span>${cats[k].name}</button>`).join('')}</div>
+      <div class="amt num ${mode==='income'?'inc':''}"><small>${T('cur')}</small><span id="cAmt">${fmt(totalNum)}</span></div>
+      <input class="note-in" id="cNote" value="${esc(noteVal)}" placeholder="${mode==='income'?(en?'Income source (e.g. Freelance, Affiliate, Salary)':'輸入任意收入項目（例：接案訂金、分潤、收款）'):(en?'Merchant or activity (e.g. Starbucks, Uber, Group Trip)':'輸入商家或活動（例：日本滑雪包棟、KOR、夜市雞排）')}" maxlength="40">
+      <div class="cat-pills">${Object.keys(cats).map(k=>`<button class="cpill ${k===cat?'on':''}" data-ccat="${k}"><span class="cd" style="background:${cats[k].hex}"></span>${catName(k)}</button>`).join('')}</div>
       ${mode==='expense' ? `
-        <label class="check-row"><input type="checkbox" id="cSplit" ${isSplit?'checked':''}>這筆有幫朋友代墊（自動拆出誰欠多少，不汙染我的支出圖表）</label>
+        <label class="check-row"><input type="checkbox" id="cSplit" ${isSplit?'checked':''}>${en?'Split with friends (excludes their share from your spend)':'這筆有幫朋友代墊（自動拆出誰欠多少，不汙染我的支出圖表）'}</label>
         ${isSplit ? `<div class="split-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mute)"><span>誰欠我多少？</span><button id="addSp" style="color:var(--mint);font-weight:600">＋ 新增一位朋友</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mute)"><span>${en?'Who owes you?':'誰欠我多少？'}</span><button id="addSp" style="color:var(--mint);font-weight:600">${en?'＋ Add Friend':'＋ 新增一位朋友'}</button></div>
           ${splits.map((sp,i)=>`<div class="split-row">
-            <input data-sp-p="${i}" value="${esc(sp.person)}" placeholder="朋友名字">
-            <input data-sp-a="${i}" type="number" value="${esc(sp.owed)}" placeholder="欠款金額">
+            <input data-sp-p="${i}" value="${esc(sp.person)}" placeholder="${en?'Name':'朋友名字'}">
+            <input data-sp-a="${i}" type="number" value="${esc(sp.owed)}" placeholder="${en?'Amount':'欠款金額'}">
             <button data-sp-del="${i}">×</button>
           </div>`).join('')}
-          <div class="split-sum num"><span>待收回：NT$${fmt(owedSum)}</span><strong style="color:var(--mint)">我真實花費：NT$${fmt(myShare)}</strong></div>
+          <div class="split-sum num"><span>${en?'Owed to you: ':'待收回：'}${T('cur')}${fmt(owedSum)}</span><strong style="color:var(--mint)">${en?'My real share: ':'我真實花費：'}${T('cur')}${fmt(myShare)}</strong></div>
         </div>` : ''}
       ` : ''}
       <div class="keys">${[1,2,3,4,5,6,7,8,9,'00',0,'⌫'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>
-      <button class="cta" id="cOk">${mode==='income'?'儲存這筆收入':(isSplit?'儲存代墊分帳（僅將我的份額計入支出）':'儲存這筆支出')}</button>`);
+      <button class="cta" id="cOk">${mode==='income'?(en?'Save Income':'儲存這筆收入'):(isSplit?(en?'Save Split (Log My Share Only)':'儲存代墊分帳（僅將我的份額計入支出）'):(en?'Save Expense':'儲存這筆支出'))}</button>`);
     const upd=()=>{
       $('#cAmt').textContent=fmt(+amt||0);
       document.querySelectorAll('[data-ccat]').forEach(b=>b.classList.toggle('on',b.dataset.ccat===cat));
       const sumEl=document.querySelector('.split-sum');
       if(sumEl){
         const os=splits.reduce((s,x)=>s+(parseInt(x.owed,10)||0),0);
-        sumEl.innerHTML=`<span>待收回：NT$${fmt(os)}</span><strong style="color:var(--mint)">我真實花費：NT$${fmt(Math.max(0,(+amt||0)-os))}</strong>`;
+        sumEl.innerHTML=`<span>${en?'Owed to you: ':'待收回：'}${T('cur')}${fmt(os)}</span><strong style="color:var(--mint)">${en?'My real share: ':'我真實花費：'}${T('cur')}${fmt(Math.max(0,(+amt||0)-os))}</strong>`;
       }
     };
     $('#sheet').oninput=e=>{
@@ -1087,15 +1297,17 @@ function openManual(initType='expense', prefill=null){
       if(k){ const v=k.dataset.k; amt = v==='⌫'?amt.slice(0,-1):(amt+v).replace(/^0+/,'').slice(0,7); upd(); }
       if(c){ cat=c.dataset.ccat; manual=true; upd(); }
       if(e.target.id==='cOk'){
-        if(!(+amt>0)){ toast('請先輸入金額'); return; }
-        const merchant=$('#cNote').value.trim()||(mode==='income'?'其他收入':'現金支出');
-        const cleanSplits = (mode==='expense' && isSplit) ? splits.map(x=>({person:(x.person||'朋友').trim(), owed:Math.max(0,parseInt(x.owed,10)||0), paid:0})).filter(x=>x.owed>0) : null;
+        if(!(+amt>0)){ toast(en?'Please enter an amount first':'請先輸入金額'); return; }
+        const merchant=$('#cNote').value.trim()||(mode==='income'?(en?'Other Income':'其他收入'):(en?'Cash Expense':'現金支出'));
+        const cleanSplits = (mode==='expense' && isSplit) ? splits.map(x=>({person:(x.person||(en?'Friend':'朋友')).trim(), owed:Math.max(0,parseInt(x.owed,10)||0), paid:0})).filter(x=>x.owed>0) : null;
         const owedAll = cleanSplits ? cleanSplits.reduce((s,x)=>s+x.owed,0) : 0;
         const finalMyAmt = cleanSplits ? Math.max(0, (+amt) - owedAll) : (+amt);
         const item = {id:Date.now()+Math.random(), date:new Date().toISOString(), merchant, amount:finalMyAmt, totalPaid:cleanSplits?(+amt):undefined, type:mode, cat, source:prefill?'paste':'manual', low:false, splits:cleanSplits||undefined};
         S.tx.push(item); S.isDemoData=false; S.newId=item.id; S.viewYM=ym(new Date()); saveState();
         closeSheet(); render();
-        toast(cleanSplits ? `已拆帳：你實花 $${fmt(finalMyAmt)}，待收 $${fmt(owedAll)}` : `已儲存：${merchant} NT$${fmt(finalMyAmt)}`);
+        toast(cleanSplits
+          ? (en ? `Split saved: your share ${T('cur')}${fmt(finalMyAmt)}, owed ${T('cur')}${fmt(owedAll)}` : `已拆帳：你實花 $${fmt(finalMyAmt)}，待收 $${fmt(owedAll)}`)
+          : (en ? `Saved: ${merchant} ${T('cur')}${fmt(finalMyAmt)}` : `已儲存：${merchant} NT$${fmt(finalMyAmt)}`), {ok:true});
       }
     };
   };
@@ -1103,18 +1315,19 @@ function openManual(initType='expense', prefill=null){
 }
 
 function openRepay(personName){
+  const en = S.lang==='en';
   const rec = getReceivables().find(r=>r.person===personName); if(!rec) return;
   openSheet(`<div class="grab"></div>
-    <h2>登記「${esc(personName)}」還款</h2>
-    <p class="sub">目前總共欠你 NT$${fmt(rec.total)}。還款會直接從欠款裡扣除，不會被誤算成你的額外收入，保持收支圖表 100% 真實！</p>
-    <input class="note-in num" id="rAmt" type="number" value="${rec.total}" placeholder="輸入實際收回金額">
-    <button class="cta" id="rFull">確認收回並沖銷欠款</button>
-    <button class="cta ghost" id="rCancel">取消</button>`);
+    <h2>${en?`Settle "${esc(personName)}"`:`登記「${esc(personName)}」還款`}</h2>
+    <p class="sub">${en?`Currently owes you ${T('cur')}${fmt(rec.total)}. Settling reduces their balance without inflating your income charts.`:`目前總共欠你 NT$${fmt(rec.total)}。還款會直接從欠款裡扣除，不會被誤算成你的額外收入，保持收支圖表 100% 真實！`}</p>
+    <input class="note-in num" id="rAmt" type="number" value="${rec.total}" placeholder="${en?'Amount received':'輸入實際收回金額'}">
+    <button class="cta" id="rFull">${en?'Confirm Settlement':'確認收回並沖銷欠款'}</button>
+    <button class="cta ghost" id="rCancel">${en?'Cancel':'取消'}</button>`);
   $('#sheet').onclick=e=>{
     if(e.target.id==='rCancel'){ closeSheet(); return; }
     if(e.target.id==='rFull'){
       let left = Math.round(parseFloat($('#rAmt').value)||0);
-      if(left <= 0){ toast('請輸入大於 0 的還款金額'); return; }
+      if(left <= 0){ toast(en?'Enter an amount greater than 0':'請輸入大於 0 的還款金額'); return; }
       const orig = left;
       rec.items.forEach(it=>{
         if(left <= 0) return;
@@ -1125,24 +1338,25 @@ function openRepay(personName){
         left -= can;
       });
       saveState(); closeSheet(); render();
-      toast(`已沖銷 ${personName} 還款 NT$${fmt(orig - left)}（不汙染收入圖表）`);
+      toast(en ? `Settled ${T('cur')}${fmt(orig - left)} from ${personName}` : `已沖銷 ${personName} 還款 NT$${fmt(orig - left)}（不汙染收入圖表）`, {ok:true});
     }
   };
 }
 
 function openEdit(id){
+  const en = S.lang==='en';
   const tx = S.tx.find(x=>String(x.id)===String(id)); if(!tx) return;
   let cat = tx.cat;
   const cats = tx.type==='income' ? INC_CATS : EXP_CATS;
   openSheet(`<div class="grab"></div>
-    <h2>編輯帳目與分類</h2>
-    <p class="sub">${esc(tx.merchant)} · ${tx.type==='income'?'+':'−'}NT$${fmt(tx.amount)}</p>
-    <input class="note-in" id="eMerch" value="${esc(tx.merchant)}" placeholder="商家名稱">
-    <input class="note-in num" id="eAmt" type="number" value="${tx.amount}" placeholder="金額">
-    <div class="cat-pills">${Object.keys(cats).map(k=>`<button class="cpill ${k===cat?'on':''}" data-ecat="${k}"><span class="cd" style="background:${cats[k].hex}"></span>${cats[k].name}</button>`).join('')}</div>
-    <label class="check-row"><input type="checkbox" id="eLearn" checked>以後看到「${esc(tx.merchant)}」永遠自動歸到這個分類</label>
-    <button class="cta" id="eSave">儲存修改</button>
-    <button class="cta danger" id="eDel">刪除這筆帳目</button>`);
+    <h2>${en?'Edit Entry & Category':'編輯帳目與分類'}</h2>
+    <p class="sub">${esc(tx.merchant)} · ${tx.type==='income'?'+':'−'}${T('cur')}${fmt(tx.amount)}</p>
+    <input class="note-in" id="eMerch" value="${esc(tx.merchant)}" placeholder="${en?'Merchant name':'商家名稱'}">
+    <input class="note-in num" id="eAmt" type="number" value="${tx.amount}" placeholder="${en?'Amount':'金額'}">
+    <div class="cat-pills">${Object.keys(cats).map(k=>`<button class="cpill ${k===cat?'on':''}" data-ecat="${k}"><span class="cd" style="background:${cats[k].hex}"></span>${catName(k)}</button>`).join('')}</div>
+    <label class="check-row"><input type="checkbox" id="eLearn" checked>${en?`Always auto-categorize "${esc(tx.merchant)}" like this`:`以後看到「${esc(tx.merchant)}」永遠自動歸到這個分類`}</label>
+    <button class="cta" id="eSave">${en?'Save Changes':'儲存修改'}</button>
+    <button class="cta danger" id="eDel">${en?'Delete Entry':'刪除這筆帳目'}</button>`);
   $('#sheet').onclick=e=>{
     const c=e.target.closest('[data-ecat]');
     if(c){ cat=c.dataset.ecat; document.querySelectorAll('[data-ecat]').forEach(b=>b.classList.toggle('on',b.dataset.ecat===cat)); }
@@ -1150,42 +1364,51 @@ function openEdit(id){
       const m=$('#eMerch').value.trim()||tx.merchant, a=Math.round(parseFloat($('#eAmt').value)||tx.amount);
       tx.merchant=m; tx.amount=Math.abs(a); tx.cat=cat; tx.low=false;
       if($('#eLearn').checked){ USER_RULES[normKey(m)] = cat; saveRules(); }
-      saveState(); closeSheet(); render(); toast($('#eLearn').checked?`已修改並永遠記住「${m}」`:'已更新帳目');
+      saveState(); closeSheet(); render();
+      toast($('#eLearn').checked ? (en?`Updated & learned "${m}"`:`已修改並永遠記住「${m}」`) : (en?'Entry updated':'已更新帳目'), {ok:true});
     }
     if(e.target.id==='eDel'){
       S.tx = S.tx.filter(x=>String(x.id)!==String(id));
-      saveState(); closeSheet(); render(); toast('已刪除帳目');
+      saveState(); closeSheet(); render(); toast(en?'Entry deleted':'已刪除帳目');
     }
   };
 }
 
 function openPaste(){
+  const en = S.lang==='en';
   openSheet(`<div class="grab"></div>
-    <h2>貼上銀行 / LINE 刷卡或入帳通知</h2>
-    <p class="sub">把手機收到的消費通知或入帳通知整段貼進來，自動抓出商家、金額並智慧分類（支援夜店、精品母公司、Uber Eats/Trip、銀行轉入）。</p>
-    <textarea class="note-in" id="pText" placeholder="例：您的信用卡末四碼 8832 於「RICHEMONT TAIPEI 101」消費 NT$28,500"></textarea>
+    <h2>${en?'Paste Bank / Card Alert':'貼上銀行 / LINE 刷卡或入帳通知'}</h2>
+    <p class="sub">${en?'Paste any purchase SMS, bank email, or payout alert—Biji extracts the merchant, amount, and category automatically.':'把手機收到的消費通知或入帳通知整段貼進來，自動抓出商家、金額並智慧分類（支援夜店、精品母公司、Uber Eats/Trip、銀行轉入）。'}</p>
+    <textarea class="note-in" id="pText" placeholder="${en?'e.g. Card ending 8832 spent $45 at "STARBUCKS"':'例：您的信用卡末四碼 8832 於「RICHEMONT TAIPEI 101」消費 NT$28,500'}"></textarea>
     <div class="cat-pills" style="margin-top:10px">
-      <button class="cpill" data-ex="您的卡片末四碼8832於「KOR TAIPEI」消費 NT$3,200">範例：夜店刷卡</button>
-      <button class="cpill" data-ex="信用卡消費通知：於「RICHEMONT CARTIER 101」消費 NT$42,000">範例：卡地亞母公司</button>
-      <button class="cpill" data-ex="銀行通知：跨行轉入存入 NT$12,800，摘要：蝦皮分潤結算">範例：分潤入帳</button>
+      ${en ? `
+        <button class="cpill" data-ex='Card *8832 spent $85 at "KOR ROOFTOP"'>Sample: Nightlife</button>
+        <button class="cpill" data-ex='Card alert: spent $1,250 at "CARTIER NYC"'>Sample: Luxury</button>
+        <button class="cpill" data-ex='Bank alert: Direct deposit $1,420 received from Affiliate Payout'>Sample: Payout</button>
+      ` : `
+        <button class="cpill" data-ex="您的卡片末四碼8832於「KOR TAIPEI」消費 NT$3,200">範例：夜店刷卡</button>
+        <button class="cpill" data-ex="信用卡消費通知：於「RICHEMONT CARTIER 101」消費 NT$42,000">範例：卡地亞母公司</button>
+        <button class="cpill" data-ex="銀行通知：跨行轉入存入 NT$12,800，摘要：蝦皮分潤結算">範例：分潤入帳</button>
+      `}
     </div>
-    <button class="cta" id="pGo">立即智慧拆解並確認</button>`);
+    <button class="cta" id="pGo">${en?'Parse & Review':'立即智慧拆解並確認'}</button>`);
   $('#sheet').onclick=e=>{
     const ex=e.target.closest('[data-ex]');
     if(ex){ $('#pText').value=ex.dataset.ex; return; }
     if(e.target.id==='pGo'){
-      const txt=$('#pText').value.trim(); if(!txt){ toast('請先貼上通知文字'); return; }
+      const txt=$('#pText').value.trim(); if(!txt){ toast(en?'Please paste alert text first':'請先貼上通知文字'); return; }
       const parsed = parseNotifText(txt);
       openManual(parsed.type, parsed);
-      toast(parsed.low ? '抬頭較神祕，請確認一次分類' : `已自動辨識：${ALL_CATS[parsed.cat].name}`);
+      toast(parsed.low ? (en?'Please confirm the category once':'抬頭較神祕，請確認一次分類') : (en?`Detected: ${catName(parsed.cat)}`:`已自動辨識：${catName(parsed.cat)}`));
     }
   };
 }
 
 function openImportFile(src){
-  openSheet(`<div class="grab"></div><h2>匯入 ${esc(src)} CSV 檔案</h2>
-    <p class="sub">自動辨識日期、收入/支出、金額與分類，資料完全只存在你這台裝置。</p>
-    <label class="drop">點擊選擇 CSV 檔案<small>支援 UTF-8 與台灣 Excel Big5 格式</small><input type="file" id="iFile" accept=".csv,.txt,text/csv" hidden></label>
+  const en = S.lang==='en';
+  openSheet(`<div class="grab"></div><h2>${en?`Import ${esc(src)} CSV`:`匯入 ${esc(src)} CSV 檔案`}</h2>
+    <p class="sub">${en?'Auto-detects date, income/expense, amount, and category. Everything stays locally on your device.':'自動辨識日期、收入/支出、金額與分類，資料完全只存在你這台裝置。'}</p>
+    <label class="drop">${en?'Tap to choose CSV file':'點擊選擇 CSV 檔案'}<small>${en?'Supports UTF-8 & Big5 CSV formats':'支援 UTF-8 與台灣 Excel Big5 格式'}</small><input type="file" id="iFile" accept=".csv,.txt,text/csv" hidden></label>
     <div class="err" id="iErr"></div>`);
   $('#iFile').onchange=e=>{
     const file=e.target.files[0]; if(!file) return;
@@ -1208,12 +1431,13 @@ function pDate(s){ if(!s) return null; s=String(s).trim(); let m;
   if((m=s.match(/^(\d{2,4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})(?:日)?(?:[ T]+(\d{1,2}):(\d{2}))?/))){ let y=+m[1]; if(y<1000) y+=1911; return new Date(y,+m[2]-1,+m[3],m[4]?+m[4]:12,m[5]?+m[5]:0); }
   const d=new Date(s); return isNaN(d)?null:d; }
 function runImport(txt, src){
+  const en = S.lang==='en';
   txt=txt.replace(/^\uFEFF/,''); const lines=txt.split(/\r?\n/).filter(l=>l.trim()); const rows=[];
   if(lines.some(l=>/^M\|/.test(l))){
     const items={}; lines.filter(l=>/^D\|/.test(l)).forEach(l=>{ const p=l.split('|'); (items[p[1]]=items[p[1]]||[]).push(p[3]||''); });
     lines.filter(l=>/^M\|/.test(l)).forEach(l=>{ const p=l.split('|'); const d=pDate(p[3]), a=parseFloat(String(p[7]||'').replace(/[^\d.\-]/g,''));
       if(!d||!(a>0)||/作廢/.test(p[8]||'')) return;
-      const merch=p[5]||'電子發票', cls=classify(merch+' '+(items[p[6]]||[]).join(' '),'expense');
+      const merch=p[5]||(en?'E-Invoice':'電子發票'), cls=classify(merch+' '+(items[p[6]]||[]).join(' '),'expense');
       rows.push({id:Date.now()+Math.random(), date:d.toISOString(), merchant:merch, amount:Math.round(a), type:'expense', cat:cls.cat, source:'import', low:cls.low});
     });
   } else {
@@ -1222,42 +1446,44 @@ function runImport(txt, src){
     const h = splitCSV(lines[hi],sep);
     const f = (...res) => { for(const re of res){ const i=h.findIndex(x=>re.test(x)); if(i>=0) return i; } return -1; };
     const iD=f(/日期|date/i,/時間|time/i), iA=f(/金額|amount/i,/支出|價格|總額/i), iN=f(/名稱|商家|項目|備註|說明|title|memo/i), iC=f(/分類|類別|category/i), iT=f(/收支|類型|type/i);
-    if(iD<0||iA<0){ $('#iErr').textContent='找不到「日期」或「金額」欄位，請確認 CSV 格式。'; return; }
+    if(iD<0||iA<0){ $('#iErr').textContent = en ? 'Could not find Date or Amount column in CSV.' : '找不到「日期」或「金額」欄位，請確認 CSV 格式。'; return; }
     for(const l of lines.slice(hi+1)){
       const p=splitCSV(l,sep), d=pDate(p[iD]), a=parseFloat(String(p[iA]||'').replace(/[^\d.\-]/g,''));
       if(!d||isNaN(a)||a===0) continue;
-      const isInc = (iT>=0 && /收入|income/i.test(p[iT]||'')) || (iT<0 && /薪|分潤|入帳|獎金/i.test((p[iN]||'')+(p[iC]||'')));
-      const type = isInc?'income':'expense', merch=(iN>=0&&p[iN])||(iC>=0&&p[iC])||(isInc?'匯入收入':'匯入支出');
+      const isInc = (iT>=0 && /收入|income/i.test(p[iT]||'')) || (iT<0 && /薪|分潤|入帳|獎金|salary|income|payout/i.test((p[iN]||'')+(p[iC]||'')));
+      const type = isInc?'income':'expense', merch=(iN>=0&&p[iN])||(iC>=0&&p[iC])||(isInc?(en?'Imported Income':'匯入收入'):(en?'Imported Expense':'匯入支出'));
       const cls = classify(merch+' '+(iC>=0?p[iC]:''), type);
       rows.push({id:Date.now()+Math.random(), date:d.toISOString(), merchant:merch, amount:Math.round(Math.abs(a)), type, cat:cls.cat, source:'import', low:cls.low});
     }
   }
-  if(!rows.length){ $('#iErr').textContent='沒有讀到有效帳目資料。'; return; }
+  if(!rows.length){ $('#iErr').textContent = en ? 'No valid entries found in CSV.' : '沒有讀到有效帳目資料。'; return; }
   S.tx.push(...rows); S.isDemoData=false; saveState(); closeSheet(); S.tab='home'; render();
-  toast(`成功匯入 ${rows.length} 筆真實帳目（${src}）`);
+  toast(en ? `Imported ${rows.length} entries (${src})` : `成功匯入 ${rows.length} 筆真實帳目（${src}）`, {ok:true});
 }
 
 function exportCSV(){
-  const header = '日期,收支類型,分類,商家/備註,金額,來源\n';
+  const en = S.lang==='en';
+  const header = en ? 'Date,Type,Category,Merchant,Amount,Source\n' : '日期,收支類型,分類,商家/備註,金額,來源\n';
   const body = S.tx.map(t=>{
     const d=getTxDate(t), ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-    return [ds, t.type==='income'?'收入':'支出', (ALL_CATS[t.cat]?.name||'其他'), `"${String(t.merchant).replace(/"/g,'""')}"`, t.amount, (SRC[t.source]?.label||'手動')].join(',');
+    return [ds, t.type==='income'?(en?'Income':'收入'):(en?'Expense':'支出'), catName(t.cat), `"${String(t.merchant).replace(/"/g,'""')}"`, t.amount, srcLabel(t.source)].join(',');
   }).join('\n');
   const blob = new Blob(['\uFEFF'+header+body], {type:'text/csv;charset=utf-8;'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `biji_backup_${new Date().toISOString().slice(0,10)}.csv`; a.click();
-  toast(`已匯出 ${S.tx.length} 筆帳目備份`);
+  toast(en ? `Exported ${S.tx.length} entries (CSV)` : `已匯出 ${S.tx.length} 筆帳目備份`, {ok:true});
 }
 
 /* ── 事件綁定 ── */
 document.addEventListener('click', e=>{
-  const t = e.target.closest('[data-tab],[data-go],[data-mshift],[data-hfilter],[data-open],[data-edit],[data-repay],[data-clear-demo],[data-chart],[data-ctype],[data-cat],[data-day],[data-clear],[data-cancel],[data-copy-sc],[data-clear-rules],[data-isrc],[data-export],[data-wipe],[data-theme],[data-bill],[data-feedback],[data-toggle-lang]');
+  const t = e.target.closest('[data-tab],[data-go],[data-mshift],[data-hfilter],[data-open],[data-edit],[data-repay],[data-clear-demo],[data-chart],[data-ctype],[data-cat],[data-day],[data-clear],[data-cancel],[data-copy-sc],[data-test-sc],[data-clear-rules],[data-isrc],[data-export],[data-wipe],[data-theme],[data-bill],[data-feedback],[data-toggle-lang]');
   if(!t) return;
   const d = t.dataset;
+  const en = S.lang==='en';
   if(d.toggleLang!==undefined){
-    S.lang = S.lang==='en' ? 'zh' : 'en';
+    S.lang = en ? 'zh' : 'en';
     if(S.isDemoData) S.tx = defaultSeed(S.lang);
-    saveState(); render(); toast(S.lang==='en'?'Switched to English (USD)':'已切換繁體中文（NT$）'); return;
+    saveState(); render(); toast(S.lang==='en'?'Switched to English ($)':'已切換繁體中文（NT$）'); return;
   }
   if(d.repay){ openRepay(d.repay); return; }
   if(d.tab){ S.tab=d.tab; view.scrollTop=0; render(); return; }
@@ -1267,30 +1493,40 @@ document.addEventListener('click', e=>{
   if(d.open==='paste'){ openPaste(); return; }
   if(d.open==='manual_inc'){ openManual('income'); return; }
   if(d.edit){ openEdit(d.edit); return; }
-  if(d.clearDemo!==undefined){ S.tx=[]; S.isDemoData=false; saveState(); render(); toast('已清空範例，開始記你的真實帳目！'); return; }
+  if(d.clearDemo!==undefined){ S.tx=[]; S.isDemoData=false; saveState(); render(); toast(en?'Sample data cleared. Start logging!':'已清空範例，開始記你的真實帳目！'); return; }
   if(d.chart){ S.chart=d.chart; S.fday=null; render(); return; }
   if(d.ctype){ S.chartType=d.ctype; S.fcat=null; S.fday=null; render(); return; }
   if(d.cat!==undefined && !t.closest('#sheet')){ S.fcat = (d.cat && S.fcat!==d.cat)?d.cat:null; render(); return; }
   if(d.day){ S.fday = S.fday===+d.day?null:+d.day; render(); return; }
   if(d.clear!==undefined){ S.fcat=null; S.fday=null; render(); return; }
-  if(d.cancel){ openSheet(`<div class="grab"></div><h2>快速退訂指引</h2><p class="sub">${esc(d.cancel)}</p>
-    <p style="font-size:13.5px;color:var(--ink-2);line-height:1.75">1. 打開 iPhone「設定」→ 點最上方 Apple ID<br>2. 進入「訂閱項目」→ 選該 App<br>3. 點選「取消訂閱／取消免費試用」即可止血</p>
-    <button class="cta" id="okC">知道了</button>`); $('#okC').onclick=closeSheet; return; }
-  if(d.copySc!==undefined){
-    const url = location.origin + location.pathname + '?merchant=商家名稱&amount=金額';
-    navigator.clipboard?.writeText(url).then(()=>toast('已複製捷徑網址！')).catch(()=>toast('請長按上方框內文字複製'));
+  if(d.cancel){ openSheet(`<div class="grab"></div><h2>${en?'How to Cancel Subscription':'快速退訂指引'}</h2><p class="sub">${esc(d.cancel)}</p>
+    <p style="font-size:13.5px;color:var(--ink-2);line-height:1.75">${en?'1. Open iPhone <b>Settings</b> → tap your <b>Apple ID</b><br>2. Go to <b>Subscriptions</b> → select this app<br>3. Tap <b>Cancel Subscription / Free Trial</b>':'1. 打開 iPhone「設定」→ 點最上方 Apple ID<br>2. 進入「訂閱項目」→ 選該 App<br>3. 點選「取消訂閱／取消免費試用」即可止血'}</p>
+    <button class="cta" id="okC">${en?'Got it':'知道了'}</button>`); $('#okC').onclick=closeSheet; return; }
+  if(d.testSc!==undefined){
+    const sim = new URLSearchParams('add=1&merchant=STARBUCKS&amount=165');
+    if(ingestFromUrl(sim, true)){ view.scrollTop=0; render(); }
     return;
   }
-  if(d.clearRules!==undefined){ USER_RULES={}; saveRules(); render(); toast('已清除個人記憶規則'); return; }
+  if(d.copySc!==undefined){
+    const urls = SC_URLS();
+    const key = d.copySc==='b' ? 'b' : 'a';
+    copyText(
+      urls[key],
+      en ? `Copied Option ${key.toUpperCase()} URL template!` : `已複製方案 ${key.toUpperCase()} 捷徑網址模板！`,
+      en ? 'Long-press the box above to copy' : '請長按上方框內文字複製'
+    );
+    return;
+  }
+  if(d.clearRules!==undefined){ USER_RULES={}; saveRules(); render(); toast(en?'Merchant memory cleared':'已清除個人記憶規則'); return; }
   if(d.isrc){ openImportFile(d.isrc); return; }
   if(d.export!==undefined){ exportCSV(); return; }
   if(d.wipe!==undefined){
-    openSheet(`<div class="grab"></div><h2>清空全部帳目？</h2><p class="sub">建議先按「匯出 CSV 備份」再清空，清空後無法還原。</p>
-      <button class="cta danger" id="doWipe">確定清空</button><button class="cta ghost" id="noWipe">取消</button>`);
-    $('#doWipe').onclick=()=>{ S.tx=[]; S.isDemoData=false; saveState(); closeSheet(); S.tab='home'; render(); toast('已清空全部帳目'); };
+    openSheet(`<div class="grab"></div><h2>${en?'Clear All Local Data?':'清空全部帳目？'}</h2><p class="sub">${en?'We recommend exporting a CSV backup first. This cannot be undone.':'建議先按「匯出 CSV 備份」再清空，清空後無法還原。'}</p>
+      <button class="cta danger" id="doWipe">${en?'Clear Everything':'確定清空'}</button><button class="cta ghost" id="noWipe">${en?'Cancel':'取消'}</button>`);
+    $('#doWipe').onclick=()=>{ S.tx=[]; S.isDemoData=false; saveState(); closeSheet(); S.tab='home'; render(); toast(en?'All entries cleared':'已清空全部帳目'); };
     $('#noWipe').onclick=closeSheet; return;
   }
-  if(d.theme){ S.theme=d.theme; $('#screen').dataset.theme=d.theme; saveState(); render(); toast('已切換外觀主題'); return; }
+  if(d.theme){ S.theme=d.theme; $('#screen').dataset.theme=d.theme; saveState(); render(); toast(en?'Theme updated':'已切換外觀主題'); return; }
   if(d.bill){ S.billing=d.bill; saveState(); render(); return; }
   if(d.feedback!==undefined){ window.open('https://www.instagram.com/g_wainniery/','_blank'); return; }
 });
