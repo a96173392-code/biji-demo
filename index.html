@@ -831,30 +831,31 @@ function renderAnalysis(){
   let shown = S.chart==='trend' ? S.tx.filter(t=>t.type===type && (!S.fcat||t.cat===S.fcat)) : fl;
   if(S.chart==='bars' && S.fday) shown = shown.filter(t=>getTxDate(t).getDate()===S.fday);
 
+  const subTitle = S.lang==='en' ? 'Recurring Subscriptions & Trials' : '偵測到週期訂閱與試用';
   view.innerHTML = `
     <div class="top-bar">
-      <h1 class="brand-title">分析</h1>
+      <h1 class="brand-title">${T('anaTitle')}</h1>
       <div class="seg" style="width:142px;padding:3px">
-        <button data-ctype="expense" class="${type==='expense'?'on':''}" style="padding:5px 0;font-size:12px">支出</button>
-        <button data-ctype="income" class="${type==='income'?'on':''}" style="padding:5px 0;font-size:12px">收入</button>
+        <button data-ctype="expense" class="${type==='expense'?'on':''}" style="padding:5px 0;font-size:12px">${T('expTab')}</button>
+        <button data-ctype="income" class="${type==='income'?'on':''}" style="padding:5px 0;font-size:12px">${T('incTab')}</button>
       </div>
     </div>
     <div class="seg">
-      <button data-chart="donut" class="${S.chart==='donut'?'on':''}">分類佔比</button>
-      <button data-chart="bars" class="${S.chart==='bars'?'on':''}">每日明細</button>
-      <button data-chart="trend" class="${S.chart==='trend'?'on':''}">4 個月趨勢</button>
+      <button data-chart="donut" class="${S.chart==='donut'?'on':''}">${T('cDonut')}</button>
+      <button data-chart="bars" class="${S.chart==='bars'?'on':''}">${T('cBars')}</button>
+      <button data-chart="trend" class="${S.chart==='trend'?'on':''}">${T('cTrend')}</button>
     </div>
     <div class="card chart-card">${chart}</div>
     ${pills}
     ${type==='expense' && subs.length ? `
       <div class="card sub-radar">
-        <div class="sub-top"><div class="sub-ico">${ico('radar')}</div><div><b>偵測到週期訂閱與試用</b><span>共 ${subs.length} 筆 · 年化約 NT$${fmt(sum(subs)*12)}</span></div></div>
+        <div class="sub-top"><div class="sub-ico">${ico('radar')}</div><div><b>${subTitle}</b><span>${S.lang==='en'?`${subs.length} detected · ~${T('cur')}${fmt(sum(subs)*12)}/yr`:`共 ${subs.length} 筆 · 年化約 NT$${fmt(sum(subs)*12)}`}</span></div></div>
         <div class="sub-list">${subs.slice(0,4).map(s=>`<div class="sub-row">
-          <div><b>${esc(s.merchant)}</b><small class="${/試用/.test(s.merchant)?'warn':''}">${/試用/.test(s.merchant)?'免費試用即將續訂':'每月週期扣款'}</small></div>
-          <div class="sr-r num"><strong>NT$${fmt(s.amount)}</strong><button data-cancel="${esc(s.merchant)}">退訂指引</button></div>
+          <div><b>${esc(s.merchant)}</b><small class="${/試用|trial/i.test(s.merchant)?'warn':''}">${/試用|trial/i.test(s.merchant)?(S.lang==='en'?'Free trial renews soon':'免費試用即將續訂'):(S.lang==='en'?'Monthly recurring':'每月週期扣款')}</small></div>
+          <div class="sr-r num"><strong>${T('cur')}${fmt(s.amount)}</strong><button data-cancel="${esc(s.merchant)}">${T('subGuide')}</button></div>
         </div>`).join('')}</div>
       </div>` : ''}
-    <div class="sec-h"><span>${shown.length} 筆 · NT$${fmt(sum(shown))}</span>${S.fcat||S.fday?'<button data-clear>清除篩選</button>':''}</div>
+    <div class="sec-h"><span>${shown.length} ${T('recUnit')} · ${T('cur')}${fmt(sum(shown))}</span>${S.fcat||S.fday?`<button data-clear>${S.lang==='en'?'Clear':'清除篩選'}</button>`:''}</div>
     ${txList(shown, 60)}`;
 
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -917,32 +918,33 @@ function renderAuto(){
   const baseUrl = location.origin + location.pathname;
   const shortcutUrl = `${baseUrl}?merchant=商家名稱&amount=金額`;
   const learnedCount = Object.keys(USER_RULES).length;
+  const en = S.lang==='en';
   view.innerHTML = `
-    <div class="top-bar"><h1 class="brand-title">自動入帳</h1></div>
+    <div class="top-bar"><h1 class="brand-title">${T('autoTitle')}</h1></div>
 
     <div class="card auto-card">
       <div class="top">
         <div class="ai" style="background:var(--mint-soft);color:var(--mint)">${ico('card')}</div>
-        <div><h3>iPhone Apple Pay 真實捷徑自動入帳</h3><p>免上架 App Store，現在就能開 iOS「捷徑」→ 自動化 → 交易 → 加入「打開 URL」貼上這行，每次嗶卡自動灌入你的帳本！</p></div>
+        <div><h3>${en?'Apple Pay Shortcut Auto-Log':'iPhone Apple Pay 真實捷徑自動入帳'}</h3><p>${en?'Connect via iOS Shortcuts → Automation → Transaction → Open URL. Zero bank logins required.':'免上架 App Store，開 iOS「捷徑」→ 自動化 → 交易 → 加入「打開 URL」貼上這行，每次嗶卡自動灌入你的帳本！'}</p></div>
       </div>
       <div class="code-box">${esc(shortcutUrl)}</div>
-      <div class="meta"><span>打開 URL 並將商家與金額換成捷徑變數</span><button class="act" data-copy-sc>複製連結</button></div>
+      <div class="meta"><span>${en?'Replace merchant & amount with Shortcut variables':'將商家與金額換成捷徑變數'}</span><button class="act" data-copy-sc>${en?'Copy URL':'複製連結'}</button></div>
     </div>
 
     <div class="card auto-card">
       <div class="top">
         <div class="ai" style="background:rgba(56,189,248,.15);color:#38bdf8">${ico('clip')}</div>
-        <div><h3>銀行 / LINE 刷卡通知秒解析</h3><p>直接複製任何銀行刷卡簡訊、Email 或入帳通知貼進來，自動抓出商家、金額與收入/支出分類。</p></div>
+        <div><h3>${en?'Paste Bank / Card Alert Parser':'銀行 / LINE 刷卡通知秒解析'}</h3><p>${en?'Paste any card notification, email, or payout alert to auto-extract merchant, amount, and category.':'複製任何銀行刷卡簡訊、Email 或入帳通知貼進來，自動抓出商家、金額與收支分類。'}</p></div>
       </div>
-      <div class="meta"><span>支援台灣各家銀行通知文字</span><button class="act" data-open="paste">立即貼上測試</button></div>
+      <div class="meta"><span>${en?'Works with global card alerts':'支援各家銀行通知文字'}</span><button class="act" data-open="paste">${en?'Try Paste':'立即貼上'}</button></div>
     </div>
 
     <div class="card auto-card">
       <div class="top">
         <div class="ai" style="background:rgba(167,139,250,.16);color:#a78bfa">${ico('spark')}</div>
-        <div><h3>個人商家記憶字典</h3><p>點擊任一筆帳目修改分類並勾選「記住這家店」，以後刷到神祕抬頭（如夜店、歷峰集團、企業社）永遠 100% 歸對。</p></div>
+        <div><h3>${en?'Personal Merchant Memory':'個人商家記憶字典'}</h3><p>${en?'Tap any entry to change its category once—Biji remembers that merchant forever on your device.':'點任一筆帳目改一次分類並勾選記住這家店，以後神祕抬頭永遠 100% 歸對。'}</p></div>
       </div>
-      <div class="meta"><span>目前已記住 <b>${learnedCount}</b> 家專屬規則</span>${learnedCount?'<button class="act" data-clear-rules>清除記憶</button>':''}</div>
+      <div class="meta"><span>${en?`Learned <b>${learnedCount}</b> custom rules`:`目前已記住 <b>${learnedCount}</b> 家專屬規則`}</span>${learnedCount?`<button class="act" data-clear-rules>${en?'Reset':'清除記憶'}</button>`:''}</div>
     </div>`;
 }
 
@@ -951,61 +953,69 @@ const IMPORT_SRCS = [
   ['天天記帳','天天記帳','匯出 CSV','#f472b6'],['財政部載具','財政部載具檔','官方 App 匯出','#fb923c']
 ];
 function renderMove(){
+  const en = S.lang==='en';
+  const srcs = en ? [
+    ['YNAB','YNAB / Mint','Import CSV','#fbbf24'],['Monarch','Monarch / Copilot','Import CSV','#38bdf8'],
+    ['Splitwise','Splitwise','Import CSV','#f472b6'],['Excel','Excel / Sheets','Import CSV','#fb923c']
+  ] : IMPORT_SRCS;
   view.innerHTML = `
-    <div class="top-bar"><h1 class="brand-title">匯入與備份</h1></div>
+    <div class="top-bar"><h1 class="brand-title">${T('moveTitle')}</h1></div>
     <div class="card" style="padding:20px;margin-bottom:14px">
-      <h3 style="margin:0 0 6px;font-size:17px">從任何舊記帳軟體無痛搬家</h3>
-      <p style="margin:0;font-size:13px;color:var(--mute);line-height:1.65">所有資料都存在你的裝置本機，不會上傳他人伺服器。</p>
+      <h3 style="margin:0 0 6px;font-size:17px">${en?'Import from any tracker in seconds':'從任何舊記帳軟體無痛搬家'}</h3>
+      <p style="margin:0;font-size:13px;color:var(--mute);line-height:1.65">${en?'100% private: your data stays locally on your device, never uploaded to any server.':'所有資料都存在你的裝置本機，不會上傳他人伺服器。'}</p>
       <div class="srcs" style="margin-top:14px">
-        ${IMPORT_SRCS.map(s=>`<button data-isrc="${s[0]}"><div class="lg" style="background:${s[3]}">${s[0][0]}</div><b>${s[1]}</b><span>${s[2]}</span></button>`).join('')}
-        <button class="any-src" data-isrc="任意記帳軟體"><div class="lg">＋</div><div><b>其他任意記帳軟體 / Excel / Notion</b><span>不限來源，丟進 CSV 自動解析收支欄位</span></div></button>
+        ${srcs.map(s=>`<button data-isrc="${s[0]}"><div class="lg" style="background:${s[3]}">${s[0][0]}</div><b>${s[1]}</b><span>${s[2]}</span></button>`).join('')}
+        <button class="any-src" data-isrc="${en?'Any CSV App':'任意記帳軟體'}"><div class="lg">＋</div><div><b>${en?'Any Other App / CSV / Notion':'其他任意記帳軟體 / Excel / Notion'}</b><span>${en?'Auto-detects date, income/expense & categories':'不限來源，丟進 CSV 自動解析收支欄位'}</span></div></button>
       </div>
     </div>
     <div class="card" style="padding:20px">
-      <h3 style="margin:0 0 6px;font-size:17px">你的資料隨時可帶走</h3>
-      <p style="margin:0;font-size:13px;color:var(--mute);line-height:1.65">內測期間記的所有真帳，一鍵匯出標準 CSV 備份，未來升級正式版無縫導入。</p>
-      <button class="cta" data-export>一鍵匯出我的全部帳目（CSV）</button>
-      <button class="cta danger" data-wipe>清空全部資料（重新開始）</button>
+      <h3 style="margin:0 0 6px;font-size:17px">${en?'Your data belongs to you':'你的資料隨時可帶走'}</h3>
+      <p style="margin:0;font-size:13px;color:var(--mute);line-height:1.65">${en?'Export all your beta entries as standard CSV anytime.':'內測期間記的所有真帳，一鍵匯出標準 CSV 備份，未來升級正式版無縫導入。'}</p>
+      <button class="cta" data-export>${en?'Export All Entries (CSV)':'一鍵匯出我的全部帳目（CSV）'}</button>
+      <button class="cta danger" data-wipe>${en?'Clear All Local Data':'清空全部資料（重新開始）'}</button>
     </div>`;
 }
 
 const THEMES = [
-  ['obsidian','曜石翡翠','預設冷冽深色','linear-gradient(135deg,#0d1117,#38e5b0)'],
-  ['light','極簡純白','Apple 清爽亮色','linear-gradient(135deg,#ffffff,#10b981)'],
-  ['cyber','午夜霓虹','紫藍流光風格','linear-gradient(135deg,#13112b,#818cf8)'],
-  ['paper','復古暖紙','日系溫潤手帳','linear-gradient(135deg,#1f1b15,#e6b873)']
+  ['obsidian','曜石翡翠','預設冷冽深色','linear-gradient(135deg,#0d1117,#38e5b0)','Obsidian Mint','Sleek dark default'],
+  ['light','極簡純白','Apple 清爽亮色','linear-gradient(135deg,#ffffff,#10b981)','Pure Light','Crisp minimal white'],
+  ['cyber','午夜霓虹','紫藍流光風格','linear-gradient(135deg,#13112b,#818cf8)','Midnight Neon','Indigo glow dark'],
+  ['paper','復古暖紙','日系溫潤手帳','linear-gradient(135deg,#1f1b15,#e6b873)','Warm Paper','Cozy amber journal']
 ];
 function renderPro(){
+  const en = S.lang==='en';
   const b = S.billing || 'life';
-  const map = {month:['30','/ 月','隨時取消，無廣告干擾'], year:['290','/ 年','平均每月 NT$24，現省 $70'], life:['990','一次買斷','終身去廣告＋永久享有全部新主題與功能']};
+  const map = en
+    ? {month:['$1.99','/ mo','Cancel anytime, ad-free'], year:['$14.99','/ yr','Save 37% yearly'], life:['$14.99','Founding Lifetime','Early-bird lifetime deal (Reg. $29.99)']}
+    : {month:['NT$ 30','/ 月','隨時取消，完全去廣告'], year:['NT$ 290','/ 年','平均每月 NT$24，現省 $70'], life:['NT$ 490','創始早鳥買斷','限額創始終身價（正式上架原價 NT$990）']};
   const [pv,pu,pd] = map[b];
   view.innerHTML = `
-    <div class="top-bar"><h1 class="brand-title">外觀與 Pro</h1></div>
-    <div class="sec-h" style="margin-top:4px"><span>內測全開體驗：點擊即時切換 4 套主題</span></div>
+    <div class="top-bar"><h1 class="brand-title">${T('proTitle')}</h1></div>
+    <div class="sec-h" style="margin-top:4px"><span>${en?'All 4 themes unlocked during free beta — tap to preview':'內測全開體驗：點擊即時切換 4 套主題'}</span></div>
     <div class="themes-grid">
-      ${THEMES.map(([id,name,sub,bg])=>`<button class="th-btn ${S.theme===id?'on':''}" data-theme="${id}">
-        <span class="th-dot" style="background:${bg}"></span><div><b>${name}</b><span>${sub}</span></div></button>`).join('')}
+      ${THEMES.map(([id,name,sub,bg,enName,enSub])=>`<button class="th-btn ${S.theme===id?'on':''}" data-theme="${id}">
+        <span class="th-dot" style="background:${bg}"></span><div><b>${en?enName:name}</b><span>${en?enSub:sub}</span></div></button>`).join('')}
     </div>
     <div class="seg" style="margin-bottom:14px">
-      <button data-bill="month" class="${b==='month'?'on':''}">月繳 $30</button>
-      <button data-bill="year" class="${b==='year'?'on':''}">年繳 $290</button>
-      <button data-bill="life" class="${b==='life'?'on':''}">終身 $990</button>
+      <button data-bill="month" class="${b==='month'?'on':''}">${en?'$1.99/mo':'月繳 $30'}</button>
+      <button data-bill="year" class="${b==='year'?'on':''}">${en?'$14.99/yr':'年繳 $290'}</button>
+      <button data-bill="life" class="${b==='life'?'on':''}">${en?'$14.99 Life':'早鳥 $490'}</button>
     </div>
     <div class="card plan pro">
-      <h3>${b==='life'?'終身買斷早鳥方案':'Pro 全自動去廣告方案'}</h3>
-      <div class="pr num">NT$ ${pv} <small>${pu}</small></div>
+      <h3>${b==='life'?(en?'Founding Lifetime Pass':'創始早鳥終身買斷'):(en?'Pro Ad-Free Plan':'Pro 全自動去廣告方案')}</h3>
+      <div class="pr num">${pv} <small>${pu}</small></div>
       <div style="font-size:12.5px;color:var(--mute)">${pd}</div>
       <ul>
-        <li>${ico('check')}完全零廣告（免費版僅上下不干擾溫和橫幅，絕無煩人彈窗）</li>
-        <li>${ico('check')}自訂精品外觀主題、配色與圖示風格</li>
-        <li>${ico('check')}Apple Pay／刷卡自動入帳＋隱形訂閱扣款警報</li>
-        <li>${ico('check')}萬用舊帳搬家＋收支與投資完整年度總結</li>
+        <li>${ico('check')}${en?'100% ad-free (Free tier only shows subtle non-intrusive banners, zero popups)':'完全零廣告（免費版僅上下不干擾溫和橫幅，絕無煩人彈窗）'}</li>
+        <li>${ico('check')}${en?'All custom themes, icons & future visual styles':'自訂精品外觀主題、配色與未來全部新風格'}</li>
+        <li>${ico('check')}${en?'Group split-bill tracking + recurring subscription radar':'多人代墊分帳沖銷＋隱形訂閱與試用扣款警報'}</li>
+        <li>${ico('check')}${en?'Native iOS App Intents auto-logging on launch (no bank passwords)':'正式版內建 iOS 原生 Apple Pay 背景自動入帳（免網銀密碼）'}</li>
       </ul>
     </div>
-    <button class="cta" data-feedback>內測回饋／預約早鳥買斷 →</button>
+    <button class="cta" data-feedback>${T('feedbackBtn')}</button>
     <div class="card donate-card">
-      <div><b>覺得好用想支持開發？</b><span>內測一週完全免費，歡迎私訊回饋許願功能</span></div>
-      <button data-feedback>找開發者</button>
+      <div><b>${en?'Enjoying this free 7-day beta?':'覺得這工具好用嗎？'}</b><span>${en?'DM us feedback or reserve a founding spot — $0 charged today':'內測一週完全免費，私訊回饋或免費登記早鳥名額（現在不收錢）'}</span></div>
+      <button data-feedback>${en?'DM Us':'私訊回饋'}</button>
     </div>`;
 }
 
