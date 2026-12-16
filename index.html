@@ -225,7 +225,32 @@ body.rec .pitch{display:none}
 .tx .a small{display:block;font-size:11.5px;color:var(--faint);margin-top:3px}
 .tx.new{animation:txIn .6s var(--ease);background:rgba(56,229,176,.10)}
 @keyframes txIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-.empty{padding:36px 18px;text-align:center;color:var(--mute);font-size:13.5px;line-height:1.7}
+.empty{padding:28px 18px;text-align:center;color:var(--mute);font-size:13.5px;line-height:1.7}
+.empty-actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+.empty-sim-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:14px;
+  background:linear-gradient(135deg,#4ef0be,#22c997);color:var(--mint-ink);font-size:12.5px;font-weight:700;
+  box-shadow:0 10px 24px rgba(56,229,176,.22);
+}
+.empty-sim-btn:active{transform:scale(.97)}
+.empty-demo-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;
+  background:var(--surface-2);border:1px solid var(--stroke-hi);color:var(--mute);font-size:12px;font-weight:500;
+}
+.empty-demo-btn:hover{border-color:var(--mint);color:var(--mint)}
+
+/* 首頁真實總資產條 */
+.asset-card{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 16px;margin-bottom:12px;border-radius:20px;
+  background:linear-gradient(145deg,rgba(56,229,176,.09),rgba(255,255,255,.025));
+  border:1px solid rgba(56,229,176,.22);
+}
+.asset-card .al b{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.asset-card .al small{display:block;font-size:11px;color:var(--faint);margin-top:2px}
+.asset-card .ar{text-align:right;flex:none}
+.asset-card .ar strong{display:block;font-size:18px;font-weight:700;color:var(--mint);letter-spacing:-.02em}
+.asset-card .ar button{font-size:11px;font-weight:600;color:var(--ink-2);margin-top:2px;text-decoration:underline;text-underline-offset:2px}
 
 /* 分析頁 */
 .chart-card{padding:22px 18px 18px;margin-top:14px}
@@ -359,6 +384,100 @@ textarea.note-in{min-height:96px;resize:vertical;line-height:1.6}
 .toast.ok{border-color:rgba(56,229,176,.55);box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 0 1px rgba(56,229,176,.22)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* 首次開啟全螢幕 30 秒開通引導頁 & 首頁極簡開通提示條 */
+.onboard-hint{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;margin:-4px 0 12px;border-radius:13px;
+  background:rgba(56,229,176,.075);border:1px solid rgba(56,229,176,.24);
+  font-size:12px;color:var(--ink-2);text-align:left;transition:border-color .18s var(--ease),background .18s var(--ease);
+}
+.onboard-hint:active{transform:scale(.99)}
+.onboard-hint b{color:var(--mint);font-weight:600;flex:none}
+.onboard-overlay{
+  position:absolute;inset:0;z-index:65;display:flex;flex-direction:column;
+  padding:20px 18px 20px;overflow-y:auto;scrollbar-width:none;
+  background:
+    radial-gradient(360px 260px at 14% 0%,rgba(56,229,176,.14),transparent 72%),
+    radial-gradient(340px 280px at 96% 24%,rgba(56,189,248,.10),transparent 72%),
+    #08090d;
+  opacity:0;pointer-events:none;transition:opacity .24s var(--ease);
+}
+.onboard-overlay::-webkit-scrollbar{display:none}
+.onboard-overlay.on{opacity:1;pointer-events:auto}
+.onboard-card{
+  width:100%;margin:auto 0;display:flex;flex-direction:column;gap:13px;
+  transform:translateY(10px);transition:transform .3s var(--ease);
+}
+.onboard-overlay.on .onboard-card{transform:none}
+.onboard-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.onboard-top-r{display:flex;align-items:center;gap:6px}
+.onboard-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:var(--mint-soft);color:var(--mint);font-size:11px;font-weight:700}
+.ob-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ob-step-pill{
+  padding:6px 6px;border-radius:10px;font-size:11px;font-weight:600;text-align:center;
+  background:rgba(255,255,255,.04);border:1px solid var(--stroke);color:var(--faint);
+}
+.ob-step-pill.on{background:var(--mint-soft);border-color:rgba(56,229,176,.35);color:var(--mint)}
+.ob-step-pill.done{background:rgba(56,229,176,.06);border-color:rgba(56,229,176,.2);color:var(--ink-2)}
+.ob-corner-btn{padding:4px 9px;border-radius:99px;background:var(--surface-2);border:1px solid var(--stroke);font-size:11px;color:var(--mute)}
+.ob-corner-btn:hover{color:var(--ink);border-color:var(--stroke-hi)}
+.onboard-card h2{font-size:21px;font-weight:700;letter-spacing:-.025em;margin:2px 0 0;line-height:1.3;color:var(--ink)}
+.onboard-lead{margin:0;font-size:13px;color:var(--ink-2);line-height:1.65}
+.onboard-lead b{color:var(--mint);font-weight:600}
+.onboard-list{display:grid;gap:8px}
+.onboard-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:15px;background:rgba(255,255,255,.04);border:1px solid var(--stroke)}
+.onboard-item.hi{background:rgba(56,229,176,.07);border-color:rgba(56,229,176,.26)}
+.onboard-item .oi{font-size:16px;line-height:1.3;flex:none}
+.onboard-item b{display:block;font-size:12.5px;font-weight:650;color:var(--ink);line-height:1.35}
+.onboard-item p{margin:2px 0 0;font-size:11.5px;color:var(--mute);line-height:1.5}
+.ob-setup-box{
+  padding:13px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(56,229,176,.09),rgba(56,189,248,.05));
+  border:1px solid rgba(56,229,176,.28);display:grid;gap:9px;
+}
+.ob-setup-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:650;color:var(--ink)}
+.ob-setup-head span{color:var(--mute);font-weight:500;font-size:11px}
+.ob-copy-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ob-copy-btn{
+  padding:11px 8px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--stroke-hi);
+  color:var(--ink);font-size:12px;font-weight:600;line-height:1.35;text-align:center;
+  transition:border-color .15s var(--ease),background .15s var(--ease);
+}
+.ob-copy-btn:active{transform:scale(.97)}
+.ob-copy-btn.copied{border-color:var(--mint);background:var(--mint-soft);color:var(--mint)}
+.ob-sc-link{
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 12px;border-radius:12px;
+  background:rgba(56,229,176,.14);border:1px solid rgba(56,229,176,.36);
+  color:var(--mint);font-size:12.5px;font-weight:700;text-decoration:none;text-align:center;
+}
+.ob-sc-link:active{transform:scale(.98)}
+.ob-assets-form{display:grid;gap:10px}
+.ob-asset-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);
+}
+.ob-asset-row label{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.ob-asset-input-wrap{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border:1px solid var(--stroke-hi);border-radius:11px;padding:8px 11px;width:146px}
+.ob-asset-input-wrap span{font-size:12px;color:var(--mute)}
+.ob-asset-input-wrap input{width:100%;border:0;background:none;outline:none;text-align:right;font-size:15px;font-weight:650;color:var(--ink)}
+.ob-asset-input-wrap:focus-within{border-color:var(--mint)}
+.ob-asset-total{
+  display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:14px;
+  background:rgba(56,229,176,.08);border:1px solid rgba(56,229,176,.22);font-size:12.5px;color:var(--ink-2);
+}
+.ob-asset-total strong{font-size:16px;color:var(--mint)}
+.ob-sub-links{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:2px}
+.ob-text-link{font-size:12px;color:var(--mute);padding:6px 8px;text-decoration:underline;text-underline-offset:3px}
+.ob-text-link:hover{color:var(--ink)}
+.onboard-actions{display:grid;gap:8px;margin-top:2px}
+.onboard-actions .cta{margin-top:0;padding:14px 14px;font-size:14.5px}
+.screen[data-theme="light"] .onboard-overlay{background:#f6f7fa}
+.screen[data-theme="light"] .onboard-item,.screen[data-theme="light"] .ob-asset-row{background:#ffffff}
+.screen[data-theme="light"] .ob-asset-input-wrap{background:#f1f5f9}
+.screen[data-theme="light"] .onboard-item.hi{background:rgba(5,150,105,.07);border-color:rgba(5,150,105,.25)}
+.screen[data-theme="light"] .ob-setup-box{background:rgba(5,150,105,.06);border-color:rgba(5,150,105,.28)}
+.screen[data-theme="light"] .ob-copy-btn{background:#fff}
+
 @media (max-width:520px){
   .pitch{display:none}
   .stage{padding:0;gap:0;min-height:100dvh;align-items:stretch}
@@ -408,6 +527,7 @@ textarea.note-in{min-height:96px;resize:vertical;line-height:1.6}
 
         <div class="scrim" id="scrim"></div>
         <section class="sheet" id="sheet"></section>
+        <div class="onboard-overlay" id="onboardModal" role="dialog" aria-modal="true" aria-labelledby="onboardTitle"></div>
         <div class="toast" id="toast"></div>
       </div>
     </div>
@@ -420,6 +540,7 @@ textarea.note-in{min-height:96px;resize:vertical;line-height:1.6}
 
 const STORE_KEY = 'biji_beta_v3_state';
 const RULES_KEY = 'biji_beta_v3_rules';
+const ONBOARD_KEY = 'biji_onboarded_v1';
 
 const SVG = {
   food:'<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M6 1v3M10 1v3M14 1v3"/>',
@@ -640,12 +761,19 @@ function loadState(){
     if(raw && Array.isArray(raw.tx)){ S = raw; }
   } catch {}
   if(!S){
-    S = { tx:defaultSeed(autoLang), isDemoData:true, theme:'obsidian', billing:'life', lang:autoLang };
+    S = { tx:[], isDemoData:false, shortcutReady:false, assets:{cash:0, bank:0, invest:0}, theme:'obsidian', billing:'life', lang:autoLang };
     saveState();
   }
   const qLang = new URLSearchParams(location.search).get('lang');
   if(qLang==='en'||qLang==='zh'){ S.lang = qLang; if(S.isDemoData) S.tx = defaultSeed(qLang); }
   if(!S.lang) S.lang = autoLang;
+  S.shortcutReady = !!S.shortcutReady;
+  if(!S.assets || typeof S.assets !== 'object') S.assets = { cash:0, bank:0, invest:0 };
+  S.assets = {
+    cash: Math.max(0, Math.round(Number(S.assets.cash)||0)),
+    bank: Math.max(0, Math.round(Number(S.assets.bank)||0)),
+    invest: Math.max(0, Math.round(Number(S.assets.invest)||0))
+  };
   const now = new Date();
   S.tab = S.tab || 'home';
   S.viewYM = ym(now);
@@ -659,7 +787,7 @@ function loadState(){
 function saveState(){
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
-      tx:S.tx, isDemoData:S.isDemoData, theme:S.theme, billing:S.billing, lang:S.lang
+      tx:S.tx, isDemoData:S.isDemoData, shortcutReady:!!S.shortcutReady, assets:S.assets, theme:S.theme, billing:S.billing, lang:S.lang
     }));
   } catch {}
 }
@@ -747,6 +875,7 @@ function ingestFromUrl(paramsOverride=null, fromTest=false){
 
   S.tx.push(item);
   S.isDemoData = false;
+  if(!fromTest) S.shortcutReady = true;
   S.newId = item.id;
   S.viewYM = ym(new Date());
   S.tab = 'home';
@@ -895,7 +1024,15 @@ function txRow(t){
 const EN_WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const EN_MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function txList(list, limit){
-  if(!list.length) return `<div class="empty">${T('empty')}</div>`;
+  if(!list.length){
+    const emptyBtns = S.tx.length === 0
+      ? `<div class="empty-actions">
+          <button class="empty-sim-btn" data-try-sim>${S.lang==='en'?'⚡ Simulate a $165 Starbucks tap':'⚡ 點我模擬刷一筆星巴克 NT$165 體驗自動記帳'}</button>
+          <button class="empty-demo-btn" data-load-demo>${S.lang==='en'?'Want to preview sample entries?':'想先看範例帳目？'}</button>
+        </div>`
+      : '';
+    return `<div class="empty">${T('empty')}${emptyBtns}</div>`;
+  }
   const todayStr = new Date().toDateString();
   const sorted = [...list].sort((a,b)=>getTxDate(b)-getTxDate(a)).slice(0, limit||999);
   const groups = [];
@@ -929,6 +1066,32 @@ function renderHome(){
         </div>
       </div>
     </div>
+
+    ${(S.isDemoData || !S.shortcutReady) ? `<button class="onboard-hint" data-open-onboard>
+      <span>${S.lang==='en' ? '⚡ Auto-log needs a 1-time 30s Shortcut setup' : '⚡ 刷卡自動記帳需 30 秒設捷徑（點我看說明）'}</span>
+      <b>${S.lang==='en' ? '30s Guide ›' : '開通教學 ›'}</b>
+    </button>` : ''}
+
+    ${(() => {
+      const a = S.assets || {cash:0, bank:0, invest:0};
+      const initSum = (a.cash||0) + (a.bank||0) + (a.invest||0);
+      const allNet = sum(S.tx.filter(t=>t.type==='income')) - sum(S.tx.filter(t=>t.type==='expense'));
+      const totalReal = initSum + allNet;
+      const en = S.lang === 'en';
+      const sub = initSum > 0
+        ? (en ? `Initial ${T('cur')}${fmt(initSum)} ${allNet>=0?'+':'−'} Net ${T('cur')}${fmt(Math.abs(allNet))}` : `初始 ${T('cur')}${fmt(initSum)} ${allNet>=0?'+':'−'} 淨收支 ${T('cur')}${fmt(Math.abs(allNet))}`)
+        : (en ? 'Initial assets $0 · Tap Edit to set' : '初始資產 NT$0 · 點右側可設定現金/銀行/投資');
+      return `<div class="asset-card">
+        <div class="al">
+          <b>${en ? 'Real Net Worth' : '真實總資產'}</b>
+          <small class="num">${sub}</small>
+        </div>
+        <div class="ar num">
+          <strong>${totalReal<0?'−':''}${T('cur')}${fmt(Math.abs(totalReal))}</strong>
+          <button data-edit-assets>${en ? 'Edit Assets' : '編輯資產'}</button>
+        </div>
+      </div>`;
+    })()}
 
     <div class="card balance-card">
       <div class="bal-top">
@@ -1218,6 +1381,245 @@ function renderPro(){
     </div>`;
 }
 
+/* ── 首次開啟全螢幕 3 步驟上車精靈 ── */
+function isOnboarded(){ try { return localStorage.getItem(ONBOARD_KEY) === '1'; } catch { return true; } }
+function markOnboarded(){ try { localStorage.setItem(ONBOARD_KEY, '1'); } catch {} }
+function closeOnboard(mark=true){
+  if(mark) markOnboarded();
+  const el = $('#onboardModal');
+  if(el) el.classList.remove('on');
+}
+let obStep = 1;
+let obDraft = null;
+function openOnboard(forceStep){
+  const el = $('#onboardModal'); if(!el) return;
+  if(forceStep) obStep = forceStep;
+  if(!obDraft){
+    const a = S.assets || {cash:0, bank:0, invest:0};
+    obDraft = {
+      cash: a.cash > 0 ? String(a.cash) : '',
+      bank: a.bank > 0 ? String(a.bank) : '',
+      invest: a.invest > 0 ? String(a.invest) : ''
+    };
+  }
+  const drawWizard = () => {
+    const en = S.lang === 'en';
+    const urls = SC_URLS();
+    const stepPills = `
+      <div class="ob-steps">
+        <div class="ob-step-pill ${obStep===1?'on':'done'}">${en?'1 · Auto-Log':'1 · 自動記帳'}</div>
+        <div class="ob-step-pill ${obStep===2?'on':''}">${en?'2 · Assets':'2 · 初始資產'}</div>
+        <div class="ob-step-pill">${en?'3 · Start':'3 · 開始記帳'}</div>
+      </div>`;
+
+    if(obStep === 1){
+      el.innerHTML = `<div class="onboard-card">
+        <div class="onboard-top">
+          <span class="onboard-badge">⚡ ${en ? 'Step 1 / 2 · Auto-Log' : 'Step 1 / 2 · 30 秒開通'}</span>
+          <div class="onboard-top-r">
+            <button class="lang-btn" data-toggle-lang>${en ? '繁中' : 'EN'}</button>
+          </div>
+        </div>
+        ${stepPills}
+        <h2 id="onboardTitle">${en ? 'Enable Card / SMS Auto-Log' : '開通刷卡／簡訊自動記帳捷徑'}</h2>
+        <p class="onboard-lead">${en
+          ? 'To achieve <b>auto-logging right when you tap a card or receive a bank SMS</b>, just turn on iPhone Shortcuts—no sign-up, no bank logins, data stays strictly on your phone.'
+          : '要實現<b>刷卡／收簡訊就自動記帳</b>，只需要開啟 iPhone 捷徑（免註冊、免綁網銀、資料只存你這支手機）'}</p>
+        <div class="onboard-list">
+          <div class="onboard-item">
+            <span class="oi">🔒</span>
+            <div>
+              <b>${en ? '100% Private on Your Phone' : '100% 獨立存在你手機'}</b>
+              <p>${en ? 'Starts cleanly at $0 on this device only—never mixed with anyone else.' : '從乾淨 NT$0 開始，資料只存這支手機，不跟別人混帳。'}</p>
+            </div>
+          </div>
+          <div class="onboard-item hi">
+            <span class="oi">📱</span>
+            <div>
+              <b>${en ? 'Add to Home Screen Like a Real App' : 'Safari 加入主畫面變真 App'}</b>
+              <p>${en ? 'Tap Share → Add to Home Screen in Safari for full-screen use.' : 'Safari 點「分享 → 加入主畫面」即可全螢幕使用。'}</p>
+            </div>
+          </div>
+        </div>
+        <div class="ob-setup-box">
+          <div class="ob-setup-head">
+            <b>${en ? '👇 Just tap to copy & open Shortcuts' : '👇 用點的就行（先複製連結，再打開捷徑貼上）'}</b>
+          </div>
+          <div class="ob-copy-row">
+            <button class="ob-copy-btn" data-ob-copy="a">${en ? 'Copy Apple Pay Link' : '複製 Apple Pay 專用連結'}</button>
+            <button class="ob-copy-btn" data-ob-copy="b">${en ? 'Copy Bank SMS Link' : '複製銀行簡訊專用連結'}</button>
+          </div>
+          <a class="ob-sc-link" href="shortcuts://">${en ? 'Open iPhone Shortcuts App ↗' : '點我直接打開 iPhone 捷徑 App ↗'}</a>
+        </div>
+        <div class="onboard-actions">
+          <button class="cta" id="obNext1">${en ? 'Next: Enter Initial Assets →' : '下一步：填我的初始資產 →'}</button>
+          <div class="ob-sub-links">
+            <button class="ob-text-link" id="obSkipAll">${en ? 'Skip for now' : '先跳過'}</button>
+          </div>
+        </div>
+      </div>`;
+    } else {
+      const sumInit = (Math.max(0, Math.round(parseFloat(obDraft.cash)||0)))
+        + (Math.max(0, Math.round(parseFloat(obDraft.bank)||0)))
+        + (Math.max(0, Math.round(parseFloat(obDraft.invest)||0)));
+      el.innerHTML = `<div class="onboard-card">
+        <div class="onboard-top">
+          <span class="onboard-badge">💎 ${en ? 'Step 2 / 2 · Assets' : 'Step 2 / 2 · 初始資產'}</span>
+          <div class="onboard-top-r">
+            <button class="lang-btn" data-toggle-lang>${en ? '繁中' : 'EN'}</button>
+          </div>
+        </div>
+        ${stepPills}
+        <h2 id="onboardTitle">${en ? 'Enter Your Initial Assets (Optional)' : '填我的初始資產狀況（選填）'}</h2>
+        <p class="onboard-lead">${en
+          ? 'Leave blank or enter 0 if you prefer. Stored only on your phone and editable anytime.'
+          : '可留白或填 0，只存在你自己手機，以後隨時可改。'}</p>
+        <div class="ob-assets-form">
+          <div class="ob-asset-row">
+            <label for="obCash">💵 ${en ? 'Cash (Wallet)' : '現金（錢包）'}</label>
+            <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="obCash" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(obDraft.cash)}"></div>
+          </div>
+          <div class="ob-asset-row">
+            <label for="obBank">🏦 ${en ? 'Bank Accounts' : '銀行存款'}</label>
+            <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="obBank" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(obDraft.bank)}"></div>
+          </div>
+          <div class="ob-asset-row">
+            <label for="obInvest">📈 ${en ? 'Investments' : '投資帳戶'}</label>
+            <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="obInvest" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(obDraft.invest)}"></div>
+          </div>
+          <div class="ob-asset-total">
+            <span>${en ? 'Total Initial Assets' : '初始總資產合計'}</span>
+            <strong class="num" id="obAssetSum">${T('cur')}${fmt(sumInit)}</strong>
+          </div>
+        </div>
+        <div class="onboard-actions">
+          <button class="cta" id="obFinish">${en ? 'Finish Setup & Start! ✓' : '完成設定，開始記帳！✓'}</button>
+          <div class="ob-sub-links">
+            <button class="ob-text-link" id="obBack1">${en ? '← Back' : '← 上一步'}</button>
+            <button class="ob-text-link" id="obLoadDemo">${en ? 'Want to preview samples?' : '想先看範例帳目？'}</button>
+          </div>
+        </div>
+      </div>`;
+    }
+  };
+  drawWizard();
+  el.classList.add('on');
+  el.oninput = e => {
+    if(e.target.id === 'obCash') obDraft.cash = e.target.value;
+    if(e.target.id === 'obBank') obDraft.bank = e.target.value;
+    if(e.target.id === 'obInvest') obDraft.invest = e.target.value;
+    const sumEl = $('#obAssetSum');
+    if(sumEl){
+      const total = (Math.max(0, Math.round(parseFloat(obDraft.cash)||0)))
+        + (Math.max(0, Math.round(parseFloat(obDraft.bank)||0)))
+        + (Math.max(0, Math.round(parseFloat(obDraft.invest)||0)));
+      sumEl.textContent = `${T('cur')}${fmt(total)}`;
+    }
+  };
+  el.onclick = e => {
+    const en = S.lang === 'en';
+    const urls = SC_URLS();
+    const copyBtn = e.target.closest('[data-ob-copy]');
+    if(copyBtn){
+      const key = copyBtn.dataset.obCopy === 'b' ? 'b' : 'a';
+      S.shortcutReady = true; saveState();
+      copyBtn.classList.add('copied');
+      copyText(
+        urls[key],
+        en ? 'Copied!' : '已複製！',
+        en ? 'Copied link template' : '已複製捷徑連結！'
+      );
+      return;
+    }
+    if(e.target.id === 'obNext1'){
+      obStep = 2;
+      drawWizard();
+      return;
+    }
+    if(e.target.id === 'obBack1'){
+      obStep = 1;
+      drawWizard();
+      return;
+    }
+    if(e.target.id === 'obSkipAll'){
+      markOnboarded();
+      S.tab = 'home';
+      saveState();
+      closeOnboard(true);
+      obDraft = null; obStep = 1;
+      view.scrollTop = 0;
+      render();
+      return;
+    }
+    if(e.target.id === 'obFinish'){
+      S.assets = {
+        cash: Math.max(0, Math.round(parseFloat(obDraft.cash)||0)),
+        bank: Math.max(0, Math.round(parseFloat(obDraft.bank)||0)),
+        invest: Math.max(0, Math.round(parseFloat(obDraft.invest)||0))
+      };
+      markOnboarded();
+      S.tab = 'home';
+      saveState();
+      closeOnboard(true);
+      obDraft = null; obStep = 1;
+      view.scrollTop = 0;
+      render();
+      toast(en ? 'Setup complete! Your clean ledger is ready.' : '設定完成！歡迎進入你的乾淨帳本', {ok:true});
+      return;
+    }
+    if(e.target.id === 'obLoadDemo'){
+      markOnboarded();
+      S.tx = defaultSeed(S.lang);
+      S.isDemoData = true;
+      S.viewYM = ym(new Date());
+      S.tab = 'home';
+      saveState();
+      closeOnboard(true);
+      obDraft = null; obStep = 1;
+      view.scrollTop = 0;
+      render();
+      toast(en ? 'Sample entries loaded' : '已載入範例帳目，隨時可清空開始記真帳', {ok:true});
+      return;
+    }
+  };
+}
+
+function openAssetsSheet(){
+  const en = S.lang === 'en';
+  const a = S.assets || {cash:0, bank:0, invest:0};
+  openSheet(`<div class="grab"></div>
+    <h2>${en ? 'Edit Initial Assets' : '編輯初始資產狀況'}</h2>
+    <p class="sub">${en ? 'Stored locally on your device. Real net worth = initial assets + net cashflow.' : '只存在你自己手機。真實總資產＝初始資產＋後續淨收支。'}</p>
+    <div class="ob-assets-form" style="margin-top:8px">
+      <div class="ob-asset-row">
+        <label for="edCash">💵 ${en ? 'Cash (Wallet)' : '現金（錢包）'}</label>
+        <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="edCash" type="number" inputmode="numeric" min="0" placeholder="0" value="${a.cash||''}"></div>
+      </div>
+      <div class="ob-asset-row">
+        <label for="edBank">🏦 ${en ? 'Bank Accounts' : '銀行存款'}</label>
+        <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="edBank" type="number" inputmode="numeric" min="0" placeholder="0" value="${a.bank||''}"></div>
+      </div>
+      <div class="ob-asset-row">
+        <label for="edInvest">📈 ${en ? 'Investments' : '投資帳戶'}</label>
+        <div class="ob-asset-input-wrap"><span>${T('cur')}</span><input id="edInvest" type="number" inputmode="numeric" min="0" placeholder="0" value="${a.invest||''}"></div>
+      </div>
+    </div>
+    <button class="cta" id="saveAssetsBtn">${en ? 'Save Assets' : '儲存初始資產'}</button>
+    <button class="cta ghost" id="cancelAssetsBtn">${en ? 'Cancel' : '取消'}</button>`);
+  $('#sheet').onclick = e => {
+    if(e.target.id === 'cancelAssetsBtn'){ closeSheet(); return; }
+    if(e.target.id === 'saveAssetsBtn'){
+      S.assets = {
+        cash: Math.max(0, Math.round(parseFloat($('#edCash').value)||0)),
+        bank: Math.max(0, Math.round(parseFloat($('#edBank').value)||0)),
+        invest: Math.max(0, Math.round(parseFloat($('#edInvest').value)||0))
+      };
+      saveState(); closeSheet(); render();
+      toast(en ? 'Assets updated' : '已更新初始資產', {ok:true});
+    }
+  };
+}
+
 /* ── 抽屜互動：手動記收支 / 編輯並記住商家 / 貼上通知解析 / 匯入 CSV ── */
 function openSheet(html){ const s=$('#sheet'); s.innerHTML=html; s.scrollTop=0; s.classList.add('on'); $('#scrim').classList.add('on'); }
 function closeSheet(){ const s=$('#sheet'); s.classList.remove('on'); s.onclick=null; $('#scrim').classList.remove('on'); }
@@ -1478,14 +1880,27 @@ function exportCSV(){
 
 /* ── 事件綁定 ── */
 document.addEventListener('click', e=>{
-  const t = e.target.closest('[data-tab],[data-go],[data-mshift],[data-hfilter],[data-open],[data-edit],[data-repay],[data-clear-demo],[data-chart],[data-ctype],[data-cat],[data-day],[data-clear],[data-cancel],[data-copy-sc],[data-test-sc],[data-clear-rules],[data-isrc],[data-export],[data-wipe],[data-theme],[data-bill],[data-feedback],[data-toggle-lang]');
+  const t = e.target.closest('[data-tab],[data-go],[data-mshift],[data-hfilter],[data-open],[data-edit],[data-repay],[data-clear-demo],[data-load-demo],[data-try-sim],[data-edit-assets],[data-open-onboard],[data-chart],[data-ctype],[data-cat],[data-day],[data-clear],[data-cancel],[data-copy-sc],[data-test-sc],[data-clear-rules],[data-isrc],[data-export],[data-wipe],[data-theme],[data-bill],[data-feedback],[data-toggle-lang]');
   if(!t) return;
   const d = t.dataset;
   const en = S.lang==='en';
   if(d.toggleLang!==undefined){
     S.lang = en ? 'zh' : 'en';
     if(S.isDemoData) S.tx = defaultSeed(S.lang);
-    saveState(); render(); toast(S.lang==='en'?'Switched to English ($)':'已切換繁體中文（NT$）'); return;
+    saveState(); render();
+    if($('#onboardModal')?.classList.contains('on')) openOnboard();
+    toast(S.lang==='en'?'Switched to English ($)':'已切換繁體中文（NT$）'); return;
+  }
+  if(d.openOnboard!==undefined){ openOnboard(1); return; }
+  if(d.editAssets!==undefined){ openAssetsSheet(); return; }
+  if(d.trySim!==undefined){
+    const sim = new URLSearchParams('add=1&merchant=STARBUCKS&amount=165');
+    if(ingestFromUrl(sim, true)){ view.scrollTop=0; render(); }
+    return;
+  }
+  if(d.loadDemo!==undefined){
+    S.tx = defaultSeed(S.lang); S.isDemoData = true; S.viewYM = ym(new Date()); saveState(); render();
+    toast(en?'Sample entries loaded':'已載入範例帳目（點任一筆可體驗改分類）', {ok:true}); return;
   }
   if(d.repay){ openRepay(d.repay); return; }
   if(d.tab){ S.tab=d.tab; view.scrollTop=0; render(); return; }
@@ -1512,6 +1927,7 @@ document.addEventListener('click', e=>{
   if(d.copySc!==undefined){
     const urls = SC_URLS();
     const key = d.copySc==='b' ? 'b' : 'a';
+    S.shortcutReady = true; saveState();
     copyText(
       urls[key],
       en ? `Copied Option ${key.toUpperCase()} URL template!` : `已複製方案 ${key.toUpperCase()} 捷徑網址模板！`,
@@ -1536,7 +1952,7 @@ $('#fab').onclick=()=>openManual('expense');
 document.addEventListener('keydown', e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
   if(e.key==='h'||e.key==='H'){ document.body.classList.toggle('rec'); fit(); }
-  if(e.key==='Escape') closeSheet();
+  if(e.key==='Escape'){ closeSheet(); if($('#onboardModal')?.classList.contains('on')) closeOnboard(true); }
 });
 
 function fit(){
@@ -1547,7 +1963,15 @@ function fit(){
 addEventListener('resize', fit);
 const tick=()=>{ const d=new Date(); $('#clock').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; };
 tick(); setInterval(tick, 20000);
-loadState(); ingestFromUrl(); render(); fit();
+const initQuery = new URLSearchParams(location.search);
+const skipOnboardForShortcut = initQuery.has('add') || initQuery.has('sms') || initQuery.has('raw');
+loadState();
+const ingestedOnBoot = ingestFromUrl();
+render();
+fit();
+if(!skipOnboardForShortcut && !ingestedOnBoot && !isOnboarded()){
+  openOnboard();
+}
 })();
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
 </script>
