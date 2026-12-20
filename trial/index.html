@@ -1456,7 +1456,7 @@ function renderHome(){
   const filtered = S.homeFilter==='all' ? list : list.filter(t=>t.type===S.homeFilter);
 
   view.innerHTML = `
-    <button class="cta" id="receiptHub" onclick="window.openPayments()" style="margin:6px 0">試用說明 · 模擬刷卡收件</button>
+    <button class="cta" id="receiptHub" onclick="window.openPayments()" style="margin:6px 0">試用說明 · iPhone 捷徑與模擬刷卡</button>
     <div style="display:flex;gap:8px;margin:10px 0"><button class="cpill" data-isrc="財政部載具">＋ 匯入載具發票</button>
     ${S.review.length?'<button class="cpill on" onclick="window.reviewBills()">待確認 '+S.review.length+'</button>':''}</div>
     <div class="top-bar">
@@ -2681,15 +2681,15 @@ function openPayments(){
  <button class="cta ghost" id="trialSms">模擬同筆銀行簡訊</button>
  <p id="trialMessage" role="status" style="font-weight:bold"></p>
  <p class="sub">兩個按鈕使用同一筆範例，帳本只會記一次。資料留在這個瀏覽器，請勿輸入真實交易或個資。清除網站資料會遺失紀錄。</p>
- <details><summary>怎麼測自己的 iPhone 有沒有收到交易？</summary><p>在「捷徑」新增自動化，選錢包或交易，勾常用卡並選立即執行。新增空白自動化，在「文字」放兩個捷徑輸入，類型選交易，分別取商家、數量，接「顯示提示」。下次平常付款時自行核對，測完停用。不用把資料傳給我們。</p></details>
- <p class="sub">這裡模擬收到資料後的記帳流程，尚未連接手機錢包或簡訊。若要回報，只需告訴 Gary 哪一步卡住。</p>
+ <button class="cta ghost" id="trialSetup">iPhone 捷徑 · 取得測試連結 →</button>
+ <p class="sub">尚未連接真實錢包或簡訊。若要回報，只需告訴 Gary 哪一步卡住。</p>
  <button class="cta ghost" id="payClose">查看帳本</button></div>`);
- $('#payClose').onclick=closeSheet;
+ $('#payClose').onclick=closeSheet;$('#trialSetup').onclick=setupTrial;
  function run(sms){
   const first=S.tx.find(t=>t.trialExample);
   const time=first?first.trialClock:new Date().toLocaleString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,16);
   if(first && (first.proofs||[first.provider]).includes(sms?'銀行簡訊':'Apple Pay')){
-   $('#trialMessage').textContent='這個範例已收過，沒有再扣款。';return;
+   $('#trialMessage').textContent='這個範例已收過，沒有重複記帳。';return;
   }
   const params=new URLSearchParams(sms?{time,sms:'信用卡消費 '+time+' 商家：小巷食堂 金額：NT$1,000'}:{merchant:'小巷食堂',amount:'1000',cur:'TWD',time});
   const msg=acceptPayment(params);
@@ -2697,6 +2697,37 @@ function openPayments(){
  }
  $('#trialTap').onclick=()=>run(false);$('#trialSms').onclick=()=>run(true);
 }
+function setupTrial(){
+ const url='https://a96173392-code.github.io/biji-demo/trial/#tap';
+ openSheet(`<div class="grab"></div><div style="line-height:1.6;padding-bottom:12px">
+ <div style="color:var(--mint);font-weight:bold;font-size:13px">嗶記　／　iPhone 捷徑測試</div>
+ <h2 style="margin:8px 0">先試連結，再設捷徑</h2>
+ <p>只會開啟試用頁，記一筆「小巷食堂」$1,000 範例。請用同一個 Safari 測試。無需刷卡，也不會讀取真實金額。</p>
+ <a id="testTapLink" class="cta" style="display:block;text-align:center;text-decoration:none" href="${url}">先試一次連結</a>
+ <p style="margin:16px 0 4px"><b>1　複製這條固定網址</b></p>
+ <input id="testURL" aria-label="捷徑測試網址" readonly value="${url}" style="padding:10px;border-radius:8px;width:100%;font-size:14px;color:inherit;background:transparent;border:1px solid #697180">
+ <button class="cta ghost" id="copyTrial">複製測試網址</button>
+ <p><b>2　到「捷徑」設定一次</b><br>選「自動化」→「＋」→「錢包」或「交易」。選卡片與「立即執行」，新增空白自動化。加入「打開 URL」，貼上剛複製的網址，儲存。不要加入卡號或交易資料。</p>
+ <a class="cta ghost" id="launchShortcuts" style="display:block;text-align:center;text-decoration:none" href="shortcuts://">打開 iPhone「捷徑」App ↗</a>
+ <p class="sub">若沒跳轉，請手動開啟「捷徑」。這個按鈕只開 App，不會安裝。下次正常感應後看是否開啟網頁，測完請停用這條自動化。重複測試只留一筆，不能驗證真實商家與金額。</p>
+ <button class="cta ghost" id="backTrial">回到試用</button></div>`);
+ $('#backTrial').onclick=openPayments;
+ $('#copyTrial').onclick=async()=>{
+  try{await navigator.clipboard.writeText(url);$('#copyTrial').textContent='已複製，接著打開捷徑';}
+  catch{const field=$('#testURL');field.focus();field.select();field.setSelectionRange(0,url.length);$('#copyTrial').textContent='請長按上方網址複製';}
+ };
+}
+function trialRoute(){
+ const hash=location.hash;
+ if(hash!=='#tap'&&hash!=='#setup')return false;
+ history.replaceState(null,'',location.pathname);
+ if(hash==='#setup'){setupTrial();return true;}
+ loadState();S.review??=[];openPayments();
+ $('#trialTap').click();
+ if(!$('#sheet').classList.contains('on'))toast('測試連結已開啟 · 請核對範例帳目',{ms:2800});
+ return true;
+}
+addEventListener('hashchange',trialRoute);
 window.openPayments=openPayments;
 
 
@@ -3087,7 +3118,7 @@ loadState(); S.review??=[];
 const ingestedOnBoot = false;
 render();
 fit();
-if(!S.tx.length)openPayments();
+if(!trialRoute()&&!S.tx.length)openPayments();
 // First launch shows the ledger, onboarding remains available in settings.
 })();
 
