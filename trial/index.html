@@ -2703,7 +2703,9 @@ function openPayments(){
  openSheet(`<div class="grab"></div><div style="line-height:1.65;padding-bottom:12px">
  <div style="color:var(--mint,#38e5b0);font-size:13px;font-weight:700">嗶記　／　朋友試用版</div>
  <h2 style="margin:8px 0">選擇記帳方式</h2>
- <button class="cta" id="trialSetup">設定 iPhone 捷徑 · 帶入店名與金額</button>
+ <a id="homeCloud" href="https://www.icloud.com/shortcuts/e60ddf0751914b659fbe84af3ae84bfe" target="_blank" rel="noopener noreferrer" class="cta" style="display:block;text-align:center;text-decoration:none">從 iCloud 取得嗶記捷徑 ↗</a>
+ <p class="sub">捷徑名稱「打開URL 3」。多張卡可保留「任何卡片」，已有同類自動化請勿重複啟用。</p>
+ <button class="cta ghost" id="trialSetup">如何選卡與測試？</button>
  <a href="#book" style="display:block;color:inherit;text-align:center;padding:12px;text-decoration:underline">打開我的個人帳本</a>
  <p class="sub">需在手機設定一次，打開網頁後確認才存。尚未完成 iPhone 實刷驗證。</p>
  <hr style="border:0;border-top:1px solid #67717c;margin:14px 0"><b>只試操作？用下面的範例</b>
@@ -2843,15 +2845,19 @@ function setupTrial(){
  <small style="color:var(--mint)">嗶記　／　iPhone 捷徑</small>
  <h2 style="margin:6px 0">帶入店名與金額</h2>
  <p>限台幣消費。開啟網頁後，核對再存。請固定用同一個 Safari，勿用私密瀏覽。實機感應仍在測試。</p>
+ <a id="setupCloud" href="https://www.icloud.com/shortcuts/e60ddf0751914b659fbe84af3ae84bfe" target="_blank" rel="noopener noreferrer" class="cta" style="display:block;text-align:center;text-decoration:none">從 iCloud 取得嗶記捷徑 ↗</a>
+ <p><b>1　加入「打開URL 3」</b><br>確認 iCloud 顯示這個名稱後再加入。已經加入過就跳過這步。</p>
+ <p><b>2　確認自己的卡片</b><br>在「捷徑」打開剛加入的項目，查看「感應」條件。有多張卡都要記，可保留「任何卡片」。只想記部分卡片就點它，依手機可選項目勾選。確認自動化已開啟。嗶記只收店名與金額，不會記錄卡別。如果看不到感應條件，請用下方手動設定。舊版或 #tap 自動化請先停用，避免重複開啟。</p>
+ <p><b>3　下次感應付款時核對</b><br>用所選卡片透過 iPhone Apple Pay 感應，查看店名與金額，正確才按確認。直接按 ▶ 沒有交易資料，可能顯示「金額未填寫」。</p>
  <a id="previewWallet" class="cta" style="display:block;text-align:center;text-decoration:none" href="#wallet=125&shop=%E7%AF%84%E4%BE%8B%E5%92%96%E5%95%A1&demo=1">先看核對畫面 · 不寫帳</a>
- <p><b>1　複製網址範本</b></p>
+ <details style="margin:16px 0"><summary>無法匯入？展開手動設定</summary><p><b>1　複製網址範本</b></p>
  <input id="testURL" readonly aria-label="捷徑網址範本" style="width:100%;padding:10px;font-size:16px;background:transparent;color:inherit;border:1px solid #768290;border-radius:8px">
  <button class="cta ghost" id="copyTrial">複製範本</button>
  <p><b>2　選卡片</b><br>在「捷徑」點自動化 → ＋ → 錢包或交易 → 選卡片 → 立即執行 → 新增空白自動化。</p>
  <a class="cta ghost" id="launchShortcuts" style="display:block;text-align:center;text-decoration:none" href="shortcuts://">打開 iPhone「捷徑」App ↗</a>
  <p><b>3　放入兩個變數</b><br>先加「URL 編碼」，輸入選「捷徑輸入」→ 類型「交易」→「商家」。再加「文字」，貼上範本。把【數量】換成「捷徑輸入」的「交易」→「數量」，把【編碼後的商家】換成上一步的編碼結果。兩處括號都要刪掉。</p>
  <p><b>4　加入「打開 URL」</b><br>輸入選上一個「文字」的結果，儲存。若之前用 #tap，請改掉原自動化，勿重複新增。下次消費核對店名和金額再存。</p>
- <p class="sub">這是設定範本，沒有一鍵安裝。網址可能留在裝置紀錄中，不要轉傳交易網址。只在此瀏覽器儲存，清除資料會遺失。切勿輸入卡號、簡訊或驗證碼。</p>
+ </details><p class="sub">網址可能留在裝置紀錄中，不要轉傳交易網址。只在此瀏覽器儲存，清除資料會遺失。切勿輸入卡號、簡訊或驗證碼。</p>
  <button class="cta ghost" id="backTrial">返回</button></div>`);
  $('#testURL').value=template;
  $('#backTrial').onclick=()=>{if(walletMode)closeSheet();else openPayments();};
@@ -2867,7 +2873,7 @@ function walletReview(hash){
   openSheet('<div class="grab"></div><h2>沒有存入帳本</h2><p>'+esc(msg)+'</p><button class="cta" id="retrySetup">查看捷徑設定</button><button class="cta ghost" id="closeFail">關閉</button>');
   $('#retrySetup').onclick=setupTrial;$('#closeFail').onclick=closeSheet;
  }
- if(parsed.error)return fail(parsed.error);
+ if(parsed.error)return fail(parsed.error==='金額未填寫'?'沒有收到金額。直接按 ▶ 不會產生交易，若已感應付款，請檢查捷徑的「交易 → 數量」。':parsed.error);
  const {merchant,amount}=parsed;
  const now=new Date();
  const duplicate=S.tx.some(t=>t.type==='expense'&&txCur(t)==='TWD'&&gross(t)===amount&&norm(t.merchant)===norm(merchant)&&Math.abs(now-Date.parse(t.date))<86400000);
