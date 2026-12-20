@@ -671,8 +671,9 @@ textarea.note-in{min-height:96px;resize:vertical;line-height:1.6}
 (() => {
 'use strict';
 
-const STORE_KEY = 'biji_trial1220_state';
-const RULES_KEY = 'biji_trial1220_rules';
+const walletMode=location.hash==='#book'||location.hash.startsWith('#wallet=');
+const STORE_KEY=walletMode?'biji_personal1220_state':'biji_trial1220_state';
+const RULES_KEY = walletMode?'biji_personal1220_rules':'biji_trial1220_rules';
 const ONBOARD_KEY = 'biji_trial1220_onboarded';
 const SHORTCUT_ICLOUD_URL = '';
 
@@ -942,15 +943,33 @@ function detectLang(){
   if(u==='en'||u==='zh') return u;
   return /^zh/i.test(navigator.language||'') ? 'zh' : 'en';
 }
+let ledgerBlocked=false,loadedSnapshot=null;
+function protectBook(){
+ ledgerBlocked=true;
+ if(location.hash.startsWith('#wallet='))history.replaceState(null,'',location.pathname+'#book');
+ const box=document.createElement('main');
+ box.id='blockedBook';
+ box.style.cssText='max-width:420px;margin:10vh auto;padding:24px;line-height:1.8;color:white;background:#152130;border-radius:20px';
+ box.innerHTML='<h2>帳本暫停寫入</h2><p>無法安全讀取帳本，或資料已在另一頁更新。本次操作未儲存。請勿清除網站資料。關閉其他分頁再重新載入，若仍無法使用請聯絡 Gary。</p><button class="cta">重新載入</button>';
+ document.body.replaceChildren(box);box.querySelector('button').onclick=()=>location.reload();
+ return false;
+}
 function loadState(){
+  if(ledgerBlocked)return false;
   const autoLang = detectLang();
   try {
-    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if(raw && Array.isArray(raw.tx)){ S = raw; }
-  } catch {}
+    const stored=localStorage.getItem(STORE_KEY);
+    if(stored!==null){
+     const raw=JSON.parse(stored);
+     if(!raw||!Array.isArray(raw.tx)||raw.tx.some(t=>!t||typeof t.merchant!=='string'||!Number.isFinite(t.amount)||!Number.isFinite(Date.parse(t.date)))||
+       (raw.review!==undefined&&!Array.isArray(raw.review)))return protectBook();
+     S=raw;
+    }else S=null;
+    loadedSnapshot=stored;
+  }catch{return protectBook();}
   if(!S){
     S = { tx:[], isDemoData:false, shortcutReady:false, assets:{cash:0, bank:0, invest:0}, theme:'obsidian', billing:'life', lang:autoLang };
-    saveState();
+    if(!walletMode)saveState();
   }
   const qLang = new URLSearchParams(location.search).get('lang');
   if(qLang==='en'||qLang==='zh'){ S.lang = qLang; if(S.isDemoData) S.tx = defaultSeed(qLang); }
@@ -980,11 +999,15 @@ function loadState(){
   $('#screen').dataset.theme = S.theme || 'obsidian';
 }
 function saveState(){
+  if(ledgerBlocked)return false;
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({
+    if(localStorage.getItem(STORE_KEY)!==loadedSnapshot)return protectBook();
+    const encoded=JSON.stringify({
       review:S.review||[],tx:S.tx, isDemoData:S.isDemoData, shortcutReady:!!S.shortcutReady, assets:S.assets, theme:S.theme, billing:S.billing, lang:S.lang,
       wallets:S.wallets, wallet:S.wallet, wAssets:S.wAssets
-    }));
+    });
+    localStorage.setItem(STORE_KEY,encoded);
+    loadedSnapshot=encoded;
     return true;
   } catch { return false; }
 }
@@ -1406,6 +1429,7 @@ function txList(list, limit){
   const en = S.lang==='en';
   if(!list.length){
     if(S.tx.length === 0){
+      if(walletMode)return '<p class="empty">個人帳本還沒有紀錄。捷徑帶入後，核對並按確認才會儲存。</p>';
       return `<div class="empty">
         <div style="margin-bottom:12px">${en?'Test ledger · sample data only':'試用帳本 · 請只用假資料'}</div>
         ${icloudHeroHtml(en)}
@@ -1456,7 +1480,8 @@ function renderHome(){
   const filtered = S.homeFilter==='all' ? list : list.filter(t=>t.type===S.homeFilter);
 
   view.innerHTML = `
-    <button class="cta" id="receiptHub" onclick="window.openPayments()" style="margin:6px 0">試用說明 · iPhone 捷徑與模擬刷卡</button>
+    <button class="cta" id="receiptHub" onclick="window.openPayments()" style="margin:6px 0">${walletMode?'個人帳本 · iPhone 捷徑設定':'範例帳本 · iPhone 捷徑設定'}</button>
+    <a style="display:block;text-align:center;color:inherit;text-decoration:underline;padding:6px" href="${walletMode?'#sample':'#book'}">${walletMode?'返回範例帳本':'查看個人帳本'}</a>
     <div style="display:flex;gap:8px;margin:10px 0"><button class="cpill" data-isrc="財政部載具">＋ 匯入載具發票</button>
     ${S.review.length?'<button class="cpill on" onclick="window.reviewBills()">待確認 '+S.review.length+'</button>':''}</div>
     <div class="top-bar">
@@ -1473,7 +1498,7 @@ function renderHome(){
 
     ${walletBar(false)}
 
-    ${(S.tx.length > 0 && (S.isDemoData || !S.shortcutReady)) ? `<button class="onboard-hint" data-go-guide>
+    ${(!walletMode && S.tx.length > 0 && (S.isDemoData || !S.shortcutReady)) ? `<button class="onboard-hint" data-go-guide>
       <span>${S.lang==='en' ? 'Sample receipts' : '試用版 · 模擬刷卡與簡訊'}</span>
       <b>${S.lang==='en' ? 'View ›' : '查看 ›'}</b>
     </button>` : ''}
@@ -2529,6 +2554,7 @@ document.addEventListener('click', e=>{
     return;
   }
   if(d.editAssets!==undefined){ openAssetsSheet(); return; }
+  if(walletMode&&(d.trySim!==undefined||d.loadDemo!==undefined||d.testSc!==undefined))return;
   if(d.trySim!==undefined){
     const sim = new URLSearchParams('add=1&merchant=STARBUCKS&amount=165');
     if(ingestFromUrl(sim, true)){ view.scrollTop=0; render(); }
@@ -2673,17 +2699,22 @@ function handleReceipt(u){
  setTimeout(()=>toast(msg,{ms:4300}),120);return true;
 }
 function openPayments(){
+ if(walletMode){setupTrial();return;}
  openSheet(`<div class="grab"></div><div style="line-height:1.65;padding-bottom:12px">
  <div style="color:var(--mint,#38e5b0);font-size:13px;font-weight:700">嗶記　／　朋友試用版</div>
- <h2 style="margin:8px 0">試刷一筆，看看怎麼分帳</h2>
+ <h2 style="margin:8px 0">選擇記帳方式</h2>
+ <button class="cta" id="trialSetup">設定 iPhone 捷徑 · 帶入店名與金額</button>
+ <a href="#book" style="display:block;color:inherit;text-align:center;padding:12px;text-decoration:underline">打開我的個人帳本</a>
+ <p class="sub">需在手機設定一次，打開網頁後確認才存。尚未完成 iPhone 實刷驗證。</p>
+ <hr style="border:0;border-top:1px solid #67717c;margin:14px 0"><b>只試操作？用下面的範例</b>
  <p>一起吃飯刷了 <b>NT$1,000</b>。試刷後點「小巷食堂」，選「和朋友分帳」，加兩位朋友看看每人該付多少。</p>
  <button class="cta" id="trialTap">模擬 Apple Pay 刷卡　$1,000</button>
  <button class="cta ghost" id="trialSms">模擬同筆銀行簡訊</button>
  <p id="trialMessage" role="status" style="font-weight:bold"></p>
- <p class="sub">兩個按鈕使用同一筆範例，帳本只會記一次。資料留在這個瀏覽器，請勿輸入真實交易或個資。清除網站資料會遺失紀錄。</p>
- <button class="cta ghost" id="trialSetup">iPhone 捷徑 · 取得測試連結 →</button>
- <p class="sub">尚未連接真實錢包或簡訊。若要回報，只需告訴 Gary 哪一步卡住。</p>
- <button class="cta ghost" id="payClose">查看帳本</button></div>`);
+ <p class="sub">兩個按鈕使用同一筆範例，只記一次。請勿在範例帳本輸入真實交易。清除瀏覽器資料會遺失紀錄。</p>
+
+ <p class="sub">範例與個人帳本分開，網頁不會讀取簡訊。</p>
+ <button class="cta ghost" id="payClose">查看範例帳本</button></div>`);
  $('#payClose').onclick=closeSheet;$('#trialSetup').onclick=setupTrial;
  function run(sms){
   const first=S.tx.find(t=>t.trialExample);
@@ -2697,52 +2728,216 @@ function openPayments(){
  }
  $('#trialTap').onclick=()=>run(false);$('#trialSms').onclick=()=>run(true);
 }
+const parseWallet=(()=>{
+'use strict';
+
+// 嗶記：解析 #wallet=125&shop=URL編碼商家
+// 回傳 { merchant, amount } 或 { error: '繁中提示' }。無依賴純函式。
+
+var MAX_HASH_LEN = 512;
+var MAX_MERCHANT_LEN = 50;
+var MAX_AMOUNT = 10000000; // 單筆上限 1,000 萬 TWD
+
+// 控制字元、各式空白、零寬與雙向控制字元
+var BAD_CHARS = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/;
+// HTML 與危險符號
+var HTML_LIKE = /[<>"`\\]|&#?[a-z0-9]+;|javascript:|data:/i;
+// 未填範本
+var TEMPLATE_LIKE = /\{|\}|\[|\]|%|\$[a-z_]|^(?:shop|merchant|amount|wallet|商家|商家名稱|店名|金額|URL編碼商家|請輸入.*|範例.*|xxx+|test|null|undefined)$/i;
+// 驗證碼、卡號相關字詞
+var SECRET_WORDS = /驗證碼|認證碼|動態密碼|密碼|安全碼|otp|cvv|cvc|\bpin\b|卡號|信用卡號|card\s*no/i;
+
+function fail(msg) {
+  return { error: msg };
+}
+
+function safeDecode(s) {
+  try {
+    return { ok: true, value: decodeURIComponent(s) };
+  } catch (e) {
+    return { ok: false };
+  }
+}
+
+function looksLikeCardOrCode(s) {
+  // 連續 6 碼以上數字（驗證碼、卡號片段）
+  if (/\d{6,}/.test(s)) return true;
+  // 以 - 或 . 分隔的長串數字（卡號樣式），合計 12 碼以上
+  var groups = s.match(/\d+(?:[-._]\d+)+/g) || [];
+  for (var i = 0; i < groups.length; i++) {
+    if (groups[i].replace(/\D/g, '').length >= 12) return true;
+  }
+  return false;
+}
+
+function parseAmount(raw) {
+  if (raw === '') return fail('金額未填寫');
+  if (BAD_CHARS.test(raw)) return fail('金額含空白或控制符號');
+  if (TEMPLATE_LIKE.test(raw)) return fail('金額仍是範本，請填入實際數字');
+  if (/^-|^NT\$-|^\(.*\)$/i.test(raw)) return fail('金額不可為負數');
+  raw=raw.trim().replace(/^(?:TWD|NTD|NT\$)\s*/i,'');
+  var m = /^(?:NT\$)?(\d{1,3}(?:,\d{3})+|[1-9]\d*|0)(\.00)?$/i.exec(raw);
+  if (!m) return fail('金額格式錯誤，只接受正整數，例如 125、NT$1,250 或 125.00');
+  var n = Number(m[1].replace(/,/g, ''));
+  if (!Number.isSafeInteger(n) || /^0\d/.test(m[1].replace(/,/g, ''))) {
+    return fail('金額格式錯誤');
+  }
+  if (n <= 0) return fail('金額必須大於 0');
+  if (n > MAX_AMOUNT) return fail('金額超過單筆上限');
+  return { amount: n };
+}
+
+function parseMerchant(raw) {
+  raw=raw.normalize('NFKC').trim();
+  if(/[【】]|編碼後的商家|退款|退刷|沖銷|取消交易|驗證碼|refund|declined/i.test(raw)||raw.replace(/[^0-9]/g,'').length>=12)return fail('商家資料無法確認');
+  if (raw === '') return fail('商家未填寫');
+  if (BAD_CHARS.test(raw)) return fail('商家名稱含空白或控制符號');
+  if (HTML_LIKE.test(raw)) return fail('商家名稱含不允許的 HTML 或特殊符號');
+  if (TEMPLATE_LIKE.test(raw)) return fail('商家仍是範本，請填入實際商家名稱');
+  if (SECRET_WORDS.test(raw) || looksLikeCardOrCode(raw)) {
+    return fail('商家欄位疑似含驗證碼或卡號，已拒絕');
+  }
+  if (raw.length > MAX_MERCHANT_LEN) return fail('商家名稱過長');
+  return { merchant: raw };
+}
+
+function parseWallet(hash) {
+  if (typeof hash !== 'string') return fail('資料格式錯誤');
+  if (hash.length === 0 || hash.length > MAX_HASH_LEN) return fail('資料長度不正確');
+  if (BAD_CHARS.test(hash)) return fail('資料含空白或控制符號');
+
+  var body = hash.charAt(0) === '#' ? hash.slice(1) : hash;
+  if (body === '') return fail('沒有收到付款資料');
+
+  var parts = body.split('&');
+  var seen = {};
+  for (var i = 0; i < parts.length; i++) {
+    var p = parts[i];
+    var eq = p.indexOf('=');
+    if (eq <= 0) return fail('欄位格式錯誤或有多餘欄位');
+    var key = p.slice(0, eq);
+    var val = p.slice(eq + 1);
+    if (key !== 'wallet' && key !== 'shop') return fail('含不支援的欄位：只接受 wallet 與 shop');
+    if (Object.prototype.hasOwnProperty.call(seen, key)) return fail('欄位重複：' + key);
+    var d = safeDecode(val);
+    if (!d.ok) return fail('資料編碼錯誤，無法解讀');
+    seen[key] = d.value;
+  }
+  if (!Object.prototype.hasOwnProperty.call(seen, 'wallet')) return fail('缺少金額欄位 wallet');
+  if (!Object.prototype.hasOwnProperty.call(seen, 'shop')) return fail('缺少商家欄位 shop');
+
+  var a = parseAmount(seen.wallet);
+  if (a.error) return a;
+  var s = parseMerchant(seen.shop);
+  if (s.error) return s;
+
+  return { merchant: s.merchant, amount: a.amount };
+}
+
+
+return parseWallet;})();
 function setupTrial(){
- const url='https://a96173392-code.github.io/biji-demo/trial/#tap';
- openSheet(`<div class="grab"></div><div style="line-height:1.6;padding-bottom:12px">
- <div style="color:var(--mint);font-weight:bold;font-size:13px">嗶記　／　iPhone 捷徑測試</div>
- <h2 style="margin:8px 0">先試連結，再設捷徑</h2>
- <p>只會開啟試用頁，記一筆「小巷食堂」$1,000 範例。請用同一個 Safari 測試。無需刷卡，也不會讀取真實金額。</p>
- <a id="testTapLink" class="cta" style="display:block;text-align:center;text-decoration:none" href="${url}">先試一次連結</a>
- <p style="margin:16px 0 4px"><b>1　複製這條固定網址</b></p>
- <input id="testURL" aria-label="捷徑測試網址" readonly value="${url}" style="padding:10px;border-radius:8px;width:100%;font-size:14px;color:inherit;background:transparent;border:1px solid #697180">
- <button class="cta ghost" id="copyTrial">複製測試網址</button>
- <p><b>2　到「捷徑」設定一次</b><br>選「自動化」→「＋」→「錢包」或「交易」。選卡片與「立即執行」，新增空白自動化。加入「打開 URL」，貼上剛複製的網址，儲存。不要加入卡號或交易資料。</p>
+ const base='https://a96173392-code.github.io/biji-demo/trial/';
+ const template=base+'#wallet=【數量】&shop=【編碼後的商家】';
+ openSheet(`<div class="grab"></div><div style="line-height:1.6;padding-bottom:18px">
+ <small style="color:var(--mint)">嗶記　／　iPhone 捷徑</small>
+ <h2 style="margin:6px 0">帶入店名與金額</h2>
+ <p>限台幣消費。開啟網頁後，核對再存。請固定用同一個 Safari，勿用私密瀏覽。實機感應仍在測試。</p>
+ <a id="previewWallet" class="cta" style="display:block;text-align:center;text-decoration:none" href="#wallet=125&shop=%E7%AF%84%E4%BE%8B%E5%92%96%E5%95%A1&demo=1">先看核對畫面 · 不寫帳</a>
+ <p><b>1　複製網址範本</b></p>
+ <input id="testURL" readonly aria-label="捷徑網址範本" style="width:100%;padding:10px;font-size:16px;background:transparent;color:inherit;border:1px solid #768290;border-radius:8px">
+ <button class="cta ghost" id="copyTrial">複製範本</button>
+ <p><b>2　選卡片</b><br>在「捷徑」點自動化 → ＋ → 錢包或交易 → 選卡片 → 立即執行 → 新增空白自動化。</p>
  <a class="cta ghost" id="launchShortcuts" style="display:block;text-align:center;text-decoration:none" href="shortcuts://">打開 iPhone「捷徑」App ↗</a>
- <p class="sub">若沒跳轉，請手動開啟「捷徑」。這個按鈕只開 App，不會安裝。下次正常感應後看是否開啟網頁，測完請停用這條自動化。重複測試只留一筆，不能驗證真實商家與金額。</p>
- <button class="cta ghost" id="backTrial">回到試用</button></div>`);
- $('#backTrial').onclick=openPayments;
+ <p><b>3　放入兩個變數</b><br>先加「URL 編碼」，輸入選「捷徑輸入」→ 類型「交易」→「商家」。再加「文字」，貼上範本。把【數量】換成「捷徑輸入」的「交易」→「數量」，把【編碼後的商家】換成上一步的編碼結果。兩處括號都要刪掉。</p>
+ <p><b>4　加入「打開 URL」</b><br>輸入選上一個「文字」的結果，儲存。若之前用 #tap，請改掉原自動化，勿重複新增。下次消費核對店名和金額再存。</p>
+ <p class="sub">這是設定範本，沒有一鍵安裝。網址可能留在裝置紀錄中，不要轉傳交易網址。只在此瀏覽器儲存，清除資料會遺失。切勿輸入卡號、簡訊或驗證碼。</p>
+ <button class="cta ghost" id="backTrial">返回</button></div>`);
+ $('#testURL').value=template;
+ $('#backTrial').onclick=()=>{if(walletMode)closeSheet();else openPayments();};
  $('#copyTrial').onclick=async()=>{
-  try{await navigator.clipboard.writeText(url);$('#copyTrial').textContent='已複製，接著打開捷徑';}
-  catch{const field=$('#testURL');field.focus();field.select();field.setSelectionRange(0,url.length);$('#copyTrial').textContent='請長按上方網址複製';}
+  try{await navigator.clipboard.writeText(template);$('#copyTrial').textContent='已複製，請替換兩個變數';}
+  catch{const f=$('#testURL');f.focus();f.select();f.setSelectionRange(0,template.length);$('#copyTrial').textContent='請長按上方網址複製';}
+ };
+}
+function walletReview(hash){
+ const demo=hash==='#wallet=125&shop=%E7%AF%84%E4%BE%8B%E5%92%96%E5%95%A1&demo=1';
+ const parsed=parseWallet(demo?"#wallet=125&shop=Coffee%20Shop":hash);
+ function fail(msg){
+  openSheet('<div class="grab"></div><h2>沒有存入帳本</h2><p>'+esc(msg)+'</p><button class="cta" id="retrySetup">查看捷徑設定</button><button class="cta ghost" id="closeFail">關閉</button>');
+  $('#retrySetup').onclick=setupTrial;$('#closeFail').onclick=closeSheet;
+ }
+ if(parsed.error)return fail(parsed.error);
+ const {merchant,amount}=parsed;
+ const now=new Date();
+ const duplicate=S.tx.some(t=>t.type==='expense'&&txCur(t)==='TWD'&&gross(t)===amount&&norm(t.merchant)===norm(merchant)&&Math.abs(now-Date.parse(t.date))<86400000);
+ let snapshot;
+ try{snapshot=localStorage.getItem(STORE_KEY);if(snapshot&&!Array.isArray(JSON.parse(snapshot)?.tx))throw Error();}
+ catch{return fail('無法讀取本機帳本，請保留原資料。');}
+ openSheet(`<div class="grab"></div><small>嗶記　／　${demo?'預覽，無法存入':'待核對 · 尚未存入'}</small>
+ <h2 style="overflow-wrap:anywhere;margin:12px 0">${esc(merchant)}</h2>
+ <div style="font-size:34px;font-weight:700">NT$ ${amount.toLocaleString('zh-TW')}</div>
+ <p>台幣支出 · ${now.toLocaleString('zh-TW')} 收到</p>
+ <p class="sub">請對照付款結果。只存到此瀏覽器的個人帳本，與範例分開。若為退款、外幣或付款失敗，請取消。</p>
+ ${duplicate?'<p style="color:#e89955">24 小時內已有同店同額紀錄。請先確認，避免重複記帳。</p><label><input type="checkbox" id="newPurchase"> 我確認這是另一筆消費</label>':''}
+ ${demo?'<button class="cta" id="demoReturn">回捷徑設定</button>':'<button class="cta" id="confirmWallet" '+(duplicate?'disabled':'')+'>確認存入個人帳本</button>'}
+ <button class="cta ghost" id="cancelWallet">取消，不儲存</button>`);
+ $('#cancelWallet').onclick=closeSheet;
+ if(demo){$('#demoReturn').onclick=setupTrial;return;}
+ const button=$('#confirmWallet');
+ if(duplicate)$('#newPurchase').onchange=e=>button.disabled=!e.target.checked;
+ let done=false;
+ button.onclick=async()=>{
+  if(done||button.disabled)return;done=true;button.disabled=true;
+  const commit=()=>{
+   if(!button.isConnected||!$('#sheet').classList.contains('on'))return;
+   if(localStorage.getItem(STORE_KEY)!==snapshot)throw Error();
+   ensureWallet('TWD');
+   const item={id:Date.now()+Math.random(),source:'shortcut',provider:'錢包捷徑',date:now.toISOString(),timed:true,type:'expense',merchant,amount,cur:'TWD',cat:classify(merchant,'expense').cat};
+   S.tx.push(item);S.wallet='TWD';S.tab='home';S.viewYM=ym(now);S.homeFilter='all';S.newId=item.id;
+   if(!saveState()){S.tx.pop();throw Error();}
+   const stored=JSON.parse(localStorage.getItem(STORE_KEY));
+   if(!stored.tx.some(t=>t.id===item.id&&t.amount===amount&&t.merchant===merchant))throw Error();
+   closeSheet();render();toast('已存入個人帳本',{ok:true});
+  };
+  try{if(navigator.locks)await navigator.locks.request(STORE_KEY,commit);else commit();}
+  catch{if(ledgerBlocked)return;fail('帳本可能有變動或空間不足。請重新打開核對，勿重送。');}
  };
 }
 function trialRoute(){
+ if(ledgerBlocked)return true;
  const hash=location.hash;
- if(hash!=='#tap'&&hash!=='#setup')return false;
- history.replaceState(null,'',location.pathname);
- if(hash==='#setup'){setupTrial();return true;}
- loadState();S.review??=[];openPayments();
- $('#trialTap').click();
- if(!$('#sheet').classList.contains('on'))toast('測試連結已開啟 · 請核對範例帳目',{ms:2800});
- return true;
+ if(!hash)return false;
+ if(hash==='#setup'){history.replaceState(null,'',location.pathname+(walletMode?'#book':''));setupTrial();return true;}
+ const next=hash==='#book'||hash.startsWith('#wallet=');
+ if(next!==walletMode){location.reload();return true;}
+ if(next){
+  history.replaceState(null,'',location.pathname+'#book');
+  if(hash!=='#book'){if(loadState()===false)return;S.review??=[];walletReview(hash);}
+  return true;
+ }
+ if(hash==='#tap'||hash==='#sample'){
+  history.replaceState(null,'',location.pathname);
+  openPayments();
+  if(hash==='#tap')$('#trialMessage').textContent='舊 #tap 只提供範例。要帶入交易，請改用上方 iPhone 捷徑設定。';
+  return true;
+ }
+ return false;
 }
 addEventListener('hashchange',trialRoute);
 window.openPayments=openPayments;
 
-
-
 function receive(){return false;}
 addEventListener('storage',e=>{
- if(e.key===STORE_KEY && e.newValue){closeSheet();loadState();render();toast('帳本已在其他頁更新，請重新確認');}
+ if(e.key===STORE_KEY||e.key===null){if(ledgerBlocked)return;closeSheet();if(loadState()===false)return;render();toast('帳本已在其他頁更新，請重新確認');}
 });
 addEventListener('hashchange',()=>{
  if(!location.hash.startsWith('#biji=1&'))return;
- loadState(); S.review??=[];receive();render();
+ if(loadState()===false)return; S.review??=[];receive();render();
 });
 const initQuery = new URLSearchParams(location.search);
 const skipOnboardForShortcut = initQuery.has('add') || initQuery.has('sms') || initQuery.has('raw');
-loadState(); S.review??=[];
+if(loadState()===false)return; S.review??=[];
 (function () {
   'use strict';
   if (typeof S === 'undefined' || typeof openSheet !== 'function') {
@@ -3118,7 +3313,7 @@ loadState(); S.review??=[];
 const ingestedOnBoot = false;
 render();
 fit();
-if(!trialRoute()&&!S.tx.length)openPayments();
+if(!trialRoute()&&!walletMode&&!S.tx.length)openPayments();
 // First launch shows the ledger, onboarding remains available in settings.
 })();
 
